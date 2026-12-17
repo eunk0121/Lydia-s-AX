@@ -11,7 +11,7 @@ function Custom404() {
   useEffect(() => {
     // Set up a countdown timer
     const timer = setInterval(() => {
-      setCountdown(previous => previous - 1)
+      setCountdown(previous => Math.max(0, previous - 1))
     }, 1000)
 
     // Redirect after 10 seconds
@@ -27,24 +27,35 @@ function Custom404() {
   }, [router])
 
   return (
-    <main className="mx-8 mt-[30vh] flex flex-col items-center justify-center text-center">
-      <h1 className="mb-4 text-3xl font-bold text-primary-300">
-        404 - 页面迷路啦 (；′⌒`)
+    <section
+      aria-labelledby="not-found-title"
+      className="mx-auto flex min-h-[calc(100vh-16rem)] max-w-xl flex-col items-center justify-center px-6 py-20 text-center"
+    >
+      <h1
+        id="not-found-title"
+        className="mb-4 text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+      >
+        404 — 페이지를 찾을 수 없습니다
       </h1>
-      <p className="mb-6 text-base leading-7">
-        抱歉，您要找的页面已经不见了，或者它从未存在过 🔍
-        <br />
-        <span className="text-secondary-300">{countdown}</span>
-        {' '}
-        秒后将自动返回首页
+      <p className="mb-2 text-base leading-7 text-zinc-600 dark:text-zinc-400">
+        요청하신 페이지가 사라졌거나 주소가 올바르지 않습니다.
+      </p>
+      <p
+        className="mb-8 text-sm leading-6 text-zinc-500 dark:text-zinc-400"
+        aria-live="polite"
+      >
+        <span className="font-mono font-semibold tabular-nums text-foreground">
+          {countdown}
+        </span>
+        초 후 자동으로 홈으로 이동합니다.
       </p>
       <Link
         href="/"
-        className="rounded-sm bg-secondary-300 px-4 py-2 text-white no-underline transition-all-500 hover:scale-110 bg-hover-secondary hover:text-black"
+        className="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white no-underline transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:focus-visible:outline-zinc-100"
       >
-        返回首页
+        홈으로 돌아가기
       </Link>
-    </main>
+    </section>
   )
 }
 
