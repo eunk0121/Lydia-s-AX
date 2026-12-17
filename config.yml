@@ -2,29 +2,29 @@
 # SITE SETTINGS
 # ######################
 # The name of your blog, used in titles and meta tags.
-title: Suzu
+title: "Lydia's AX"
 # A short description that appears after the main title.
-subTitle: Next.js Blog Template
+subTitle: PM 포트폴리오 · AI Experience(AX) 칼럼
 # A longer description for SEO and meta tags.
-description: 'Suzu is a minimalist blog template with a serene sakura-inspired theme, blending modern design with a touch of traditional Japanese aesthetics.'
+description: 'PM 포트폴리오와 AX(AI Experience) 실무 칼럼을 기록하는 Lydia의 블로그입니다. AI 워크플로우 설계, AX 도입기, 프로덕트 회고를 공유합니다.'
 # Comma-separated keywords for SEO purposes.
-keywords: 'Suzu, Next.js, markdown blog, Tailwind CSS, blog template, sakura, ZL Asica'
+keywords: 'Lydia, AX, AI Experience, PM, Product Manager, AI 도입, AI 워크플로우, 포트폴리오, 블로그'
 author:
-  name: ZL Asica # Your name, displayed as the author of the blog.
-  link: 'https://www.zla.pub' # Link to your personal website or blog.
+  name: Lydia # Your name, displayed as the author of the blog.
+  link: 'https://lydia-s-ax.vercel.app' # Link to your personal website or blog.
 # Language setting: Use BCP 47 tag
-# e.g., 'en' for English, 'zh-CN' for Simplified Chinese, 'zh-HK' for Traditional Chinese Hong Kong style
-lang: zh-CN
+# e.g., 'en' for English, 'ko-KR' for Korean, 'zh-CN' for Simplified Chinese
+lang: ko-KR
 # Your public root url, used for SEO and meta tags.
 # !Do not include a ending slash
-siteUrl: 'https://suzu.zla.app'
+siteUrl: 'https://lydia-s-ax.vercel.app'
 
 # Path to your avatar image. Can be a relative path from /public or a full URL (e.g., https://).
 avatar: /images/avatar.jpg
 # Used as the default thumbnail for posts without thumbnails.
 background: /images/background.jpg
 # Slogan displayed on your homepage, under your avatar.
-slogan: "As long as the code or the developer is able to run, it's all good."
+slogan: 실무에 닿는 AI 경험(AX)과 프로덕트 기록
 # Google Analytics tracking ID (e.g., 'G-XXXXXXXXXX'). Leave empty if you do not want to use Google Analytics.
 googleAnalytics:
 
@@ -59,8 +59,8 @@ links:
 postsPerPage:
 # Your custom CC license for the posts.
 creativeCommons:
-  type: CC BY-SA 4.0 Deed
-  link: https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans
+  type: CC BY-SA 4.0
+  link: https://creativecommons.org/licenses/by-sa/4.0/deed.ko
 
 # ######################
 # HEADER SETTINGS
@@ -73,19 +73,19 @@ travellings: false
 # FOOTER SETTINGS
 # ######################
 # If you want to have a start year of your blog, set the year here.
-startYear: 2017 # Leave empty if you do not want to display a start year.
+startYear: 2026 # Leave empty if you do not want to display a start year.
 
 # ######################
 # PAGES SETTINGS
 # ######################
 # Add your AniList username if you want to display your AniList profile.
 # Leave the field empty if you do not want to display your AniList profile.
-anilist_username: zlasica # Your AniList username. https://anilist.co/user/username
+anilist_username:
 # Set the desired anime name style you want to use.
 # Options: 'romaji', 'english', 'native'
 # Fallback to 'romaji' if the specified style is not available.
 # Default for `ja` locale is 'native', for other locales is 'english'.
-anilist_anime_name_style: english
+anilist_anime_name_style:
 
 # ######################
 # SOCIAL MEDIA SETTINGS
@@ -94,17 +94,17 @@ anilist_anime_name_style: english
 # Leave the field empty if you do not want to display a specific platform.
 # The order of the social media icons is determined by the order below.
 socialMedia:
-  github_username: ZL-Asica # Your GitHub username. https://github.com/username
-  linkedin_username: elara-liu # Your LinkedIn username. https://www.linkedin.com/in/username
+  github_username: eunk0121 # Your GitHub username. https://github.com/username
+  linkedin_username: # TODO: LinkedIn 프로필 ID 입력 (https://www.linkedin.com/in/username)
   instagram_id: # Your Instagram username.
   orcid_id: # Your ORCID iD.
   telegram_username: # Your Telegram username. https://t.me/username
   bluesky_username: # Your Bluesky username (without prefix). https://bsky.app/profile/{username}
-  youtube_id: # Your YouTube channel ID. https://www.youtube.com/@username
+  youtube_id: # TODO: YouTube 채널 핸들 입력 (https://www.youtube.com/@username)
   zhihu_username: # Your Zhihu username. https://www.zhihu.com/people/username
   bilibili_id: # Your Bilibili ID. https://space.bilibili.com/username
-  email: zl@zla.app # Your email address.
-  rss: false # Display the RSS icon. Set to false to hide the icon. Set empty to fully disable the RSS feed.
+  email: # TODO: 공개 이메일 주소 입력 (예: hello@example.com)
+  rss: true # Display the RSS icon. Set to false to hide the icon. Set empty to fully disable the RSS feed.
 
 # ######################
 # COMMENTS SETTINGS
@@ -112,7 +112,7 @@ socialMedia:
 # Priority: Twikoo > Disqus
 # ######################
 # Your Twikoo environment ID.
-twikooEnvId: https://vercel.twikoo.zla.app
+twikooEnvId:
 # Your Disqus shortname (used for integrating Disqus comments).
 # Find this in your Disqus account: yoursite.disqus.com (shortname is the part before .disqus.com).
 disqusShortname:
@@ -123,8 +123,6 @@ disqusShortname:
 # ######################
 # Add custom JavaScript code to be included inside the <head> section of your site.
 # One script url per line. Could be a CDN or a local file.
-headerJavascript:
-  - https://cdn.jsdelivr.net/gh/zl-asica/web-cdn/js/zlasica.js
+headerJavascript: []
 # Add custom HTML code to be included inside the <footer> section of your site.
-slotFooter: |
-  <!-- Add your custom footer HTML here -->
+slotFooter:
