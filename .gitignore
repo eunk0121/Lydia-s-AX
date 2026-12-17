@@ -29,9 +29,6 @@ yarn-error.log*
 # local env files
 .env*.local
 
-# Private FLOG previews
-/posts/_drafts/
-
 # vercel
 .vercel
 

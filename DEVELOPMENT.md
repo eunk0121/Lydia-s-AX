@@ -107,21 +107,6 @@ Post visibility is controlled by the optional `status` frontmatter field:
 
 If `status` is omitted, the post is treated as `published`.
 
-## Review FLOG drafts locally
-
-1. Run your authorized FLOG standalone workspace on `127.0.0.1` from its own directory. In FLOG's blog studio, start a blog draft, submit the topic and source notes, and wait for the draft to finish. FLOG uses its local Codex CLI session for generation. Use only an account authorized to process those notes. FLOG's `SB_BLOG_FAKE_MS` setting produces a fixed test reply when set, so leave it unset for real generation.
-2. Download the draft using the Markdown export in FLOG's blog editor. Keep the export outside this checkout. Read the Markdown before previewing it and review any embedded links or HTML. FLOG can use placeholder filenames for attached images. Keep those files outside the checkout and remove unresolved image references from the preview copy when needed.
-3. From the Lydia’s AX checkout, import the export and start the loopback-only development server.
-
-   ```bash
-   pnpm draft:import /path/to/flog-export.md ai-workflow
-   pnpm dev --hostname 127.0.0.1
-   ```
-
-4. Open `http://127.0.0.1:3000/flog-ai-workflow`. Edit the private preview at `posts/_drafts/flog-ai-workflow.md`. A repeat import with the same name leaves the reviewed draft intact. To compare a new export, import it with a different name.
-
-Files in `posts/_drafts/` are Git-ignored. Their previews are available by direct URL in development only, including when `ALLOW_DRAFTS=true` is used for ordinary posts in production. Private drafts are omitted from post lists, search, RSS, sitemap, and LLM files. Keep this dev server on loopback and share the draft with the owner through a private channel if they are reviewing remotely. Moving reviewed content into `posts/` is a separate publication decision.
-
 ## Assets
 
 Put static assets under `public`. Images used by posts and config usually belong in `public/images` and are referenced from the site root:
@@ -168,3 +153,24 @@ Before deploying:
 - Confirm public images, icons, RSS settings, and comment settings are correct.
 - Run `pnpm run build`.
 - Review generated `public/feed.xml`, `public/llms.txt`, and `public/llms-full.txt` if they changed.
+
+## Generate and review private FLOG drafts
+
+Lydia’s AX provides a password-protected `/admin` page. Create a draft by entering a topic and any approved reference notes, then open it from the private draft list once FLOG has finished writing. The page uses FLOG’s existing blog queue and project store. The web interface provides generation and review only.
+
+### Configure the connection
+
+Copy `.env.example` to `.env.local` for local development. For Vercel, set the same variables in **Project Settings → Environment Variables** for the deployment environments where the administrator should have access.
+
+| Variable               | Purpose                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `ADMIN_PASSWORD`       | Administrator login password                                                          |
+| `ADMIN_SESSION_SECRET` | Independent random secret of at least 32 bytes for signing administrator cookies      |
+| `FLOG_STUDIO_URL`      | Origin of an existing, authorized FLOG workspace reachable from the Lydia’s AX server |
+| `FLOG_STUDIO_PASSWORD` | Server-side password matching `STUDIO_PASSWORD` in that FLOG workspace                |
+
+Use a dedicated FLOG workspace with an empty data directory (`SB_DATA_DIR`) and access limited to the site owner. For a remote connection, FLOG must be reachable over HTTPS with its password configured. For local verification, a FLOG workspace bound to loopback can use HTTP. Start FLOG from its own directory so its assets, source files, and generated drafts stay outside this Git checkout.
+
+FLOG uses its own authorized Codex session. Set `SB_BLOG_FAKE_MS` in **FLOG** to use its built-in test reply with the actual queue and store. Leave it unset for real generation. The owner should use notes authorized for that provider.
+
+If either administrator setting is missing, sign-in and all authenticated APIs deny access. Sessions expire after eight hours. The basic login limit is per running instance, and each unsuccessful password check has a fixed delay. Across multiple serverless instances the limits are independent.

@@ -1,9 +1,6 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  outputFileTracingExcludes: {
-    '/*': ['./posts/_drafts/**'],
-  },
   async headers() {
     return [{
       source: '/(.*)',
@@ -13,6 +10,13 @@ const nextConfig: NextConfig = {
         { key: 'X-Themed-By', value: 'SuzuBlog' },
         { key: 'X-Theme-Author', value: 'ZL Asica' },
         { key: 'X-Theme-URL', value: 'https://suzu.zla.app' },
+      ],
+    }, {
+      source: '/admin/:path*',
+      headers: [
+        { key: 'Cache-Control', value: 'private, no-store' },
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
       ],
     }]
   },
