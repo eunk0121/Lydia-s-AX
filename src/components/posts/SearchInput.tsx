@@ -88,7 +88,7 @@ const SearchInput = ({
           />
           <button
             type="submit"
-            className="bg-hover-primary absolute right-2 rounded-full px-4 py-1 transition-colors-300 bg-secondary-300 dark:text-background font-medium"
+            className="bg-hover-primary absolute right-2 rounded-full px-4 py-1 whitespace-nowrap transition-colors-300 bg-secondary-300 dark:text-background font-medium"
           >
             {translation.search.submit}
           </button>
@@ -126,7 +126,7 @@ const SearchInput = ({
         <button
           type="reset"
           onClick={handleReset}
-          className="mt-2 rounded-full px-4 py-2 transition-all-300 bg-secondary-300 bg-hover-primary hover:scale-105 dark:text-background font-medium"
+          className="mt-2 rounded-full px-4 py-2 whitespace-nowrap transition-all-300 bg-secondary-300 bg-hover-primary hover:scale-105 dark:text-background font-medium"
         >
           {translation.search.clear}
         </button>

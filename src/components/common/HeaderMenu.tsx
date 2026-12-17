@@ -64,14 +64,20 @@ const HeaderMenu = ({ config, isMobile, className, onClickHandler }: HeaderMenuP
 
         return (
           <Fragment key={item.href}>
-            <li className="group relative flex w-full items-center justify-center rounded-lg hover:bg-gray-light">
+            <li
+              className={clsx(
+                'group relative flex items-center justify-center rounded-lg hover:bg-gray-light',
+                isMobile ? 'w-full' : 'w-auto shrink-0',
+              )}
+            >
               <Link
                 href={item.href}
                 title={item.label}
-                className={`relative flex w-full items-center gap-4 px-4 py-3 text-lg font-medium no-underline transition-all-300 group-hover:scale-110 group-hover:text-primary
-                  ${isActive ? 'text-primary' : 'text-foreground/90'}
-                  ${isMobile ? 'text-xl font-semibold' : 'text-lg'}
-                `}
+                className={clsx(
+                  'relative flex items-center whitespace-nowrap px-4 py-3 font-medium no-underline transition-all-300 group-hover:scale-110 group-hover:text-primary',
+                  isActive ? 'text-primary' : 'text-foreground/90',
+                  isMobile ? 'w-full gap-4 text-xl font-semibold' : 'w-auto shrink-0 gap-3 text-lg',
+                )}
                 onClick={() => {
                   onClickHandler?.()
                   !isMobile && hasSubMenu && blurActive()
@@ -80,9 +86,10 @@ const HeaderMenu = ({ config, isMobile, className, onClickHandler }: HeaderMenuP
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span
-                  className={`inline-block transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:text-primary
-                  ${isActive ? 'text-primary' : 'text-foreground/90'}
-                `}
+                  className={clsx(
+                    'inline-flex shrink-0 items-center transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:text-primary',
+                    isActive ? 'text-primary' : 'text-foreground/90',
+                  )}
                   aria-hidden
                 >
                   {item.icon}
@@ -94,7 +101,7 @@ const HeaderMenu = ({ config, isMobile, className, onClickHandler }: HeaderMenuP
               {item.children !== undefined && !isMobile && (
                 <ul
                   className="
-                    absolute left-0 top-full w-36 rounded-lg shadow-lg
+                    absolute left-0 top-full min-w-36 w-max rounded-lg shadow-lg
                     opacity-0 scale-95 pointer-events-none
                     transition-all-300
                     group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto
@@ -109,13 +116,13 @@ const HeaderMenu = ({ config, isMobile, className, onClickHandler }: HeaderMenuP
                       >
                         <Link
                           href={subItem.href}
-                          className="flex items-center justify-center px-4 py-2 text-base"
+                          className="flex items-center justify-center whitespace-nowrap px-4 py-2 text-base"
                           aria-current={currentPath.startsWith(subItem.href) ? 'page' : undefined}
                           onClick={() => {
                             blurActive()
                           }}
                         >
-                          <span className="pr-2">{subItem.icon}</span>
+                          <span className="shrink-0 pr-2">{subItem.icon}</span>
                           {subItem.label}
                         </Link>
                       </li>
@@ -141,12 +148,12 @@ const HeaderMenu = ({ config, isMobile, className, onClickHandler }: HeaderMenuP
                         href={subItem.href}
                         title={subItem.label}
                         onClick={onClickHandler}
-                        className={`flex items-center gap-2 py-2 text-base text-hover-primary
+                        className={`flex items-center gap-2 whitespace-nowrap py-2 text-base text-hover-primary
                       ${currentPath.startsWith(subItem.href) ? 'text-primary' : ''}
                       `}
                         aria-current={currentPath.startsWith(subItem.href) ? 'page' : undefined}
                       >
-                        {subItem.icon}
+                        <span className="inline-flex shrink-0 items-center" aria-hidden>{subItem.icon}</span>
                         <span className="whitespace-nowrap">{subItem.label}</span>
                       </Link>
                     </li>
@@ -166,7 +173,7 @@ const HeaderMenu = ({ config, isMobile, className, onClickHandler }: HeaderMenuP
       })}
 
       {/* Theme Switch & Travelling */}
-      <li className={`${isMobile ? 'mt-4 flex w-full justify-around' : 'flex justify-center gap-4'}`}>
+      <li className={clsx(isMobile ? 'mt-4 flex w-full justify-around' : 'flex shrink-0 items-center justify-center gap-4')}>
         {config.travellings && (
           <Link
             className="text-hover-primary transition-all-300 group flex h-12 w-12 items-center justify-center rounded-full backdrop-blur-md bg-white/30 dark:bg-black/30 shadow-md hover:cursor-pointer"

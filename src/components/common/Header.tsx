@@ -94,7 +94,7 @@ const Header = ({ config }: HeaderProps) => {
         <Link
           href="/"
           aria-label={`${config.translation.navigate} ${config.title}`}
-          className="transition-all-300 text-hover-primary text-2xl font-bold text-foreground no-underline"
+          className="transition-all-300 text-hover-primary shrink-0 whitespace-nowrap text-2xl font-bold text-foreground no-underline"
         >
           {isHomePage ? <h1>{config.title}</h1> : config.title}
         </Link>
@@ -103,7 +103,7 @@ const Header = ({ config }: HeaderProps) => {
         <button
           type="button"
           ref={buttonRef}
-          className="transition-transform-300 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-foreground text-2xl text-background shadow-md hover:scale-110 md:hidden"
+          className="transition-transform-300 z-50 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-foreground text-2xl text-background shadow-md hover:scale-110 md:hidden"
           onClick={toggleOpen}
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={isOpen}
@@ -146,7 +146,7 @@ const Header = ({ config }: HeaderProps) => {
         <HeaderMenu
           config={config}
           isMobile={false}
-          className="hidden md:flex md:gap-6"
+          className="hidden shrink-0 md:flex md:items-center md:gap-4 lg:gap-6"
         />
       </nav>
     </header>

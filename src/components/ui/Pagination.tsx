@@ -72,13 +72,13 @@ const Pagination = ({
           type="button"
           onClick={handlePrev}
           disabled={currentPage === 1}
-          className="px-4 py-3 rounded-full font-medium bg-secondary-300 text-gray-700 hover:scale-105 disabled:opacity-40"
+          className="px-4 py-3 rounded-full font-medium whitespace-nowrap shrink-0 bg-secondary-300 text-gray-700 hover:scale-105 disabled:opacity-40"
         >
           {translation.aria.pagination.prev}
         </button>
 
         <span
-          className="text-gray-dark font-semibold text-md"
+          className="text-gray-dark font-semibold text-md whitespace-nowrap"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -93,7 +93,7 @@ const Pagination = ({
           type="button"
           onClick={handleNext}
           disabled={currentPage === totalPages}
-          className="px-4 py-3 rounded-full font-medium bg-secondary-300 text-gray-700 hover:scale-105 disabled:opacity-40"
+          className="px-4 py-3 rounded-full font-medium whitespace-nowrap shrink-0 bg-secondary-300 text-gray-700 hover:scale-105 disabled:opacity-40"
         >
           {translation.aria.pagination.next}
         </button>
