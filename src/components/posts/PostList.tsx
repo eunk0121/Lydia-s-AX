@@ -1,92 +1,76 @@
-import { Clock, Ellipsis } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { CategoriesTagsList } from '@/components/article'
 
 interface PostListProps {
   posts: PostListData[]
   translation: Translation
 }
 
+const formatDisplayDate = (dateString: string) => {
+  const datePart = dateString.split(' ')[0] ?? dateString
+  return datePart.replaceAll('-', '.')
+}
+
 const PostList = ({ posts, translation }: PostListProps) => {
   return (
-    <div className="mb-10 grid grid-cols-1 gap-10 motion-safe:animate-mask-reveal">
+    <div className="mb-12 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((post, index) => {
         const postTitle = post.frontmatter.title
         const postRedirect = post.frontmatter.redirect !== undefined && post.frontmatter.redirect !== ''
-
         const postLink = postRedirect
           ? post.frontmatter.redirect as string
-          : post.slug
+          : `/${post.slug}`
+        const primaryCategory = post.frontmatter.categories?.[0]
 
         return (
-          <article
-            key={post.slug}
-            className={`mx-auto flex h-[550px] w-11/12 max-w-4xl flex-col overflow-hidden rounded-lg shadow-lg md:h-[300px] md:w-full md:flex-row ${
-              index % 2 === 0 ? 'md:flex-row-reverse' : ''
-            } shadow-gray-light drop-shadow-xs`}
-          >
+          <article key={post.slug} className="group flex flex-col">
             {/* Thumbnail */}
-            <div
-              className={`relative w-full rounded-lg md:rounded-none ${
-                index % 2 === 0 ? 'md:rounded-r-lg' : 'md:rounded-l-lg'
-              } h-1/2 overflow-hidden md:h-full md:w-7/12`}
+            <Link
+              href={postLink}
+              target={postRedirect ? '_blank' : '_self'}
+              aria-label={`${translation.post.readMore} ${postTitle}`}
+              prefetch
+              className="block aspect-[4/3] w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
             >
+              <Image
+                src={post.frontmatter.thumbnail}
+                alt={`${translation.post.thumbnail} ${postTitle}`}
+                width={640}
+                height={480}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                priority={index < 3}
+              />
+            </Link>
+
+            {/* Title, Excerpt & Meta */}
+            <div className="mt-3.5 flex flex-1 flex-col">
               <Link
-                className="block h-full w-full transition-transform-700 hover:scale-110"
                 href={postLink}
                 target={postRedirect ? '_blank' : '_self'}
                 aria-label={`${translation.post.readMore} ${postTitle}`}
-                prefetch
+                className="no-underline"
               >
-                <Image
-                  src={post.frontmatter.thumbnail}
-                  alt={`${translation.post.thumbnail} ${postTitle}`}
-                  width={780}
-                  height={500}
-                  className="h-full w-full object-cover"
-                  priority={index < 3}
-                />
+                <h2 className="line-clamp-2 text-[16px] font-semibold leading-snug text-foreground transition-colors group-hover:text-zinc-600 dark:group-hover:text-zinc-300">
+                  {postTitle}
+                </h2>
               </Link>
-            </div>
 
-            {/* Content */}
-            <div className="m-6 flex h-1/2 flex-col justify-between md:h-auto md:w-5/12">
-              <div>
-                {/* Date of Publish */}
-                <div className="mb-1 flex items-center">
-                  <Clock size={18} className="mr-1" />
-                  <span className="text-sm font-medium">{post.frontmatter.date.split(' ')[0]}</span>
-                </div>
-                {/* Title in Frontmatter */}
-                <Link
-                  href={postLink}
-                  target={postRedirect ? '_blank' : '_self'}
-                  aria-label={`${translation.post.readMore} ${postTitle}`}
-                  className="text-hover-primary transition-colors-500"
-                >
-                  <h2 className="mb-2 text-2xl font-bold">{postTitle}</h2>
-                </Link>
-                {/* Abstract */}
-                <p className="line-clamp-5 text-sm">{post.postAbstract}</p>
-              </div>
+              {post.postAbstract && (
+                <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  {post.postAbstract}
+                </p>
+              )}
 
-              <div className="text-gray-450 mt-3 flex items-center justify-between text-sm">
-                <Link
-                  href={postLink}
-                  target={postRedirect ? '_blank' : '_self'}
-                  aria-label={`${postTitle}`}
-                  className="self-start text-hover-primary transition-all-500 hover:scale-110"
-                >
-                  <Ellipsis size={32} strokeWidth={3} className="cursor-pointer" />
-                </Link>
-
-                {/* Category */}
-                <CategoriesTagsList
-                  type="category"
-                  translation={translation}
-                  items={post.frontmatter.categories}
-                />
+              <div className="mt-2.5 flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+                <time dateTime={post.frontmatter.date.split(' ')[0]}>
+                  {formatDisplayDate(post.frontmatter.date)}
+                </time>
+                {primaryCategory !== undefined && primaryCategory !== '' && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span className="truncate">{primaryCategory}</span>
+                  </>
+                )}
               </div>
             </div>
           </article>

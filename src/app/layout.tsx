@@ -60,7 +60,7 @@ export default function RootLayout(
         <main
           id="main-content"
           tabIndex={-1}
-          className="grow mt-20 motion-safe:animate-fade-in-down"
+          className="grow mt-16"
         >
           {children}
           {process.env.VERCEL === '1'

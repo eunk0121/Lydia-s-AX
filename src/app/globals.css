@@ -26,4 +26,15 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentColor);
   }
+
+  html:lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  html:lang(ko) pre,
+  html:lang(ko) pre code {
+    word-break: normal;
+    overflow-wrap: normal;
+  }
 }

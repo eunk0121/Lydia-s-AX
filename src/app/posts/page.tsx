@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
+import BlogSidebar from '@/components/posts/BlogSidebar'
 import PostsPageClient from '@/components/posts/PostPageClient'
 import SearchInput from '@/components/posts/SearchInput'
 import { buildWebsiteJsonLd } from '@/lib/buildJsonLd'
@@ -40,14 +42,22 @@ export default async function PostsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="container mt-5 mx-auto flex flex-col items-center p-4">
-        <SearchInput categories={categories} tags={tags} translation={translation} />
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
+        <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-10">
+          <div className="min-w-0 flex-1">
+            <Suspense fallback={null}>
+              <SearchInput categories={categories} tags={tags} translation={translation} />
 
-        <PostsPageClient
-          posts={posts}
-          translation={translation}
-          postsPerPage={Math.min(15, config.postsPerPage ?? 5)}
-        />
+              <PostsPageClient
+                posts={posts}
+                translation={translation}
+                postsPerPage={Math.min(15, config.postsPerPage ?? 9)}
+              />
+            </Suspense>
+          </div>
+
+          <BlogSidebar config={config} posts={posts} />
+        </div>
       </div>
     </>
   )

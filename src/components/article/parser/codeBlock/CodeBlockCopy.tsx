@@ -71,7 +71,7 @@ const CodeBlockCopy = ({
           status === 'copied' ? 'bg-primary-300 ' : 'bg-secondary-300',
         ].join(' ')}
       >
-        <span className="min-w-18 inline-block text-center">{label}</span>
+        <span className="min-w-18 inline-block whitespace-nowrap text-center">{label}</span>
       </button>
 
       <span className="sr-only" aria-live="polite">

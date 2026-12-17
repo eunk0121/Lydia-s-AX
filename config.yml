@@ -103,7 +103,7 @@ socialMedia:
   youtube_id: # TODO: YouTube 채널 핸들 입력 (https://www.youtube.com/@username)
   zhihu_username: # Your Zhihu username. https://www.zhihu.com/people/username
   bilibili_id: # Your Bilibili ID. https://space.bilibili.com/username
-  email: # TODO: 공개 이메일 주소 입력 (예: hello@example.com)
+  email: lekyg87@gmail.com
   rss: true # Display the RSS icon. Set to false to hide the icon. Set empty to fully disable the RSS feed.
 
 # ######################
