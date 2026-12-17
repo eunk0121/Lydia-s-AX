@@ -65,7 +65,7 @@ const FriendLinks = ({
             </a>
             {/* Description shown on hover */}
             {link.des !== undefined && link.des.trim() !== '' && (
-              <div className="transition-opacity-300 absolute bottom-[-30px] left-1/2 z-10 hidden translate-x-[-50%] whitespace-nowrap rounded-md bg-black px-3 py-1 text-sm text-white opacity-0 group-hover:block group-hover:opacity-100">
+              <div className="transition-opacity-300 pointer-events-none absolute top-full left-1/2 z-10 mt-2 hidden w-max max-w-[min(18rem,calc(100vw-2rem))] -translate-x-1/2 whitespace-normal rounded-md bg-black px-3 py-1.5 text-center text-sm leading-snug text-white opacity-0 group-hover:block group-hover:opacity-100 group-focus-within:block group-focus-within:opacity-100">
                 {link.des ?? ''}
               </div>
             )}

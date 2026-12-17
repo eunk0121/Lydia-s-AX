@@ -8,6 +8,17 @@ showThumbnail: false
 
 ## 추천 링크
 
-프로덕트 매니지먼트(PM), AI Experience(AX), 워크플로우 자동화와 관련해 함께 참고하고 교류하는 블로그와 리소스를 차곡차곡 정리할 공간입니다.
+프로덕트 매니지먼트(PM), AI Experience(AX), AI 모델 동향과 관련해 함께 참고하는 사이트와 리소스를 모아두었습니다.
 
-현재 초기 세팅 단계로, 추천할 만한 사이트와 동료를 추후 업데이트할 예정입니다.
+```Links
+[
+  {
+    "title": "Stealth Models",
+    "link": "https://stealthmodels.com/",
+    "img": "https://stealthmodels.com/favicon.png",
+    "des": "공개 전 스텔스(Stealth) AI 모델 동향과 게임형 AI 벤치마크(StealthMark — Stitchlight·Latch·Foresight 등)를 추적·비교하고 직접 플레이할 수 있는 사이트"
+  }
+]
+```
+
+> 카드에 마우스를 올리면 각 사이트의 간단한 설명을 확인할 수 있습니다. 유용한 리소스가 늘어나면 계속 업데이트할 예정입니다.
