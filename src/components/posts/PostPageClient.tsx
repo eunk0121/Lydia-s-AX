@@ -39,13 +39,31 @@ const PostPageClient = ({
     currentPage * postsPerPage,
   )
 
+  const activeCategory = searchParams.get('category')
+  const activeTag = searchParams.get('tag')
+  const headingLabel = activeCategory !== null && activeCategory !== ''
+    ? activeCategory
+    : activeTag !== null && activeTag !== ''
+      ? `#${activeTag}`
+      : '전체글'
+
   return (
     <>
+      {/* Active filter header */}
+      <div className="mb-6 flex items-baseline justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+        <div className="flex items-baseline gap-2">
+          <h1 className="text-lg font-bold tracking-tight text-foreground">
+            {headingLabel}
+          </h1>
+          <span className="text-sm text-zinc-400">{filteredPosts.length}</span>
+        </div>
+      </div>
+
       {/* Post List */}
       {filteredPosts.length === 0 && (
-        <h2 className="my-4 text-3xl font-bold">
+        <p className="py-12 text-center text-sm text-zinc-500">
           {translation.search.noResultsFound}
-        </h2>
+        </p>
       )}
 
       <PostListLayout posts={currentPosts} translation={translation} />

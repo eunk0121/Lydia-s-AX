@@ -22,13 +22,13 @@ const Footer = ({ config }: FooterProps) => {
   const isHomePage = pathname === '/'
 
   return (
-    <footer className="mb-1 mt-10 w-full">
-      <div className="mx-auto max-w-7xl px-4 py-4 text-center">
-        {!isHomePage && <SocialMediaLink socialMedia={config.socialMedia} />}
-        <p className="text-gray-dark">
+    <footer className="mt-12 w-full border-t border-zinc-200 dark:border-zinc-800">
+      <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm text-zinc-500 sm:px-6 dark:text-zinc-400">
+        {!isHomePage && <SocialMediaLink socialMedia={config.socialMedia} iconSize={20} />}
+        <p>
           {`© ${getYearDisplay(config.startYear, currentYear)}${currentYear} ${config.title}`}
         </p>
-        <p className="text-base text-gray-dark">
+        <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
           Theme
           {' '}
           <Link

@@ -12,7 +12,7 @@ function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#ff9fb2',
+    theme_color: '#18181b',
     lang: config.lang,
     orientation: 'any',
     icons: [

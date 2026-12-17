@@ -334,7 +334,7 @@ const createMarkdownComponents = (translation: Translation, autoSlug: boolean = 
               ? undefined
               : `${translation.newTab}${children?.toString() ?? 'link'}`
           }
-          className={`text-hover-primary underline-interactive mx-1 break-words font-semibold text-secondary decoration-[#5BCEFA] dark:decoration-[#81E6D9] hover:text-accent-700 dark:hover:text-accent-600 ${className ?? ''}`}
+          className={`text-hover-primary underline-interactive mx-1 break-words font-semibold text-secondary decoration-secondary-400 dark:decoration-secondary-300 hover:text-accent-700 dark:hover:text-accent-200 ${className ?? ''}`}
           {...(props)}
         >
           {children}
@@ -358,7 +358,7 @@ const createMarkdownComponents = (translation: Translation, autoSlug: boolean = 
           )
         : (
             <code
-              className="inline-block rounded-lg bg-primary-300/20 mx-1 px-0.5 font-mono text-base font-bold text-primary-400 dark:text-primary-200"
+              className="inline-block rounded-lg bg-primary-300/10 mx-1 px-1.5 py-0.5 font-mono text-sm font-semibold text-primary-400 dark:bg-primary-200/15 dark:text-primary-200"
               {...(props)}
             >
               {children}

@@ -72,23 +72,23 @@ const SearchInput = ({
     <Form
       ref={formReference}
       action={handleFormSubmit}
-      className="px-5 w-full max-w-lg space-y-4 rounded-lg p-4"
+      className="mb-6 w-full space-y-3"
     >
       {/* Search Input with Submit Button */}
-      <div className="relative w-full transition-transform-300 hover:scale-105">
+      <div className="relative w-full">
         <div className="relative flex items-center">
           <input
             type="text"
             name="query"
-            placeholder={`🔍 ${translation.search.prompt}`}
+            placeholder={translation.search.prompt}
             value={searchQuery}
             onChange={event_ => setSearchQuery(event_.target.value)}
             onFocus={toggleExpanded}
-            className="w-full rounded-full border border-gray-300 px-4 py-2 pr-16 text-gray-dark"
+            className="w-full rounded-lg border border-zinc-200 bg-background px-4 py-2.5 pr-20 text-sm text-foreground placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none dark:border-zinc-800 dark:focus:border-zinc-500"
           />
           <button
             type="submit"
-            className="bg-hover-primary absolute right-2 rounded-full px-4 py-1 whitespace-nowrap transition-colors-300 bg-secondary-300 dark:text-background font-medium"
+            className="absolute right-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-white transition-opacity hover:opacity-85 dark:bg-zinc-100 dark:text-zinc-900"
           >
             {translation.search.submit}
           </button>
@@ -98,14 +98,14 @@ const SearchInput = ({
       {/* Expandable Filters */}
       <div
         className={clsx(
-          'pb-2 flex flex-col items-center space-y-4 overflow-hidden transition-all duration-300',
+          'flex flex-col items-start gap-3 overflow-hidden transition-all duration-300',
           {
             'max-h-0 opacity-0': !expanded,
             'max-h-96 opacity-100': expanded,
           },
         )}
       >
-        <div className="mt-1 flex w-full space-x-10 px-2">
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
           <Select
             defaultValue={translation.search.allCategories}
             selectedOption={selectedCategory}
@@ -120,16 +120,14 @@ const SearchInput = ({
             onChange={handleTagChange}
             ariaLabel={translation.search.tagsAria}
           />
+          <button
+            type="reset"
+            onClick={handleReset}
+            className="shrink-0 rounded-full border border-zinc-200 px-4 py-2 text-xs font-medium whitespace-nowrap text-zinc-600 transition-colors hover:border-zinc-400 hover:text-foreground dark:border-zinc-700 dark:text-zinc-300"
+          >
+            {translation.search.clear}
+          </button>
         </div>
-
-        {/* Clear Filters Button */}
-        <button
-          type="reset"
-          onClick={handleReset}
-          className="mt-2 rounded-full px-4 py-2 whitespace-nowrap transition-all-300 bg-secondary-300 bg-hover-primary hover:scale-105 dark:text-background font-medium"
-        >
-          {translation.search.clear}
-        </button>
       </div>
     </Form>
   )
