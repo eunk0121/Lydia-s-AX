@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  outputFileTracingExcludes: {
+    '/*': ['./posts/_drafts/**'],
+  },
   async headers() {
     return [{
       source: '/(.*)',

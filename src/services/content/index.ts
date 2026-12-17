@@ -8,6 +8,20 @@ import getPostFromFile from '@/services/content/getPostFromFile'
 import { canUsePost, resolveStatus } from './postVisibility'
 
 const postsDirectory = path.join(process.cwd(), 'posts')
+const localDraftDirectory = path.join(postsDirectory, '_drafts')
+const localDraftSlug = /^flog-[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+async function readLocalDrafts(): Promise<string[]> {
+  try {
+    return await fsPromise.readdir(localDraftDirectory)
+  }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return []
+    }
+    throw error
+  }
+}
 
 const getAllPosts = async (usage: PostUsage = 'list'): Promise<PostListData[]> => {
   const fileNames = await fsPromise.readdir(postsDirectory)
@@ -29,6 +43,18 @@ const getAllPosts = async (usage: PostUsage = 'list'): Promise<PostListData[]> =
     return canUsePost(status, usage)
   })
 
+  if (process.env.NODE_ENV === 'development' && usage === 'page') {
+    for (const fileName of await readLocalDrafts()) {
+      const slug = fileName.slice(0, -3)
+      if (fileName.endsWith('.md') && localDraftSlug.test(slug) && !markdownFiles.includes(fileName)) {
+        const draft = getPostFromFile(path.join(localDraftDirectory, fileName), slug, false)
+        if (draft.frontmatter.status === 'draft') {
+          filtered.push(draft)
+        }
+      }
+    }
+  }
+
   return filtered.sort(
     (a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime(),
   )
@@ -45,6 +71,19 @@ const getPostData = async (slug: string): Promise<FullPostData | null> => {
     await fsPromise.access(filePath)
   }
   catch {
+    if (process.env.NODE_ENV === 'development' && localDraftSlug.test(slug)) {
+      const draftPath = path.join(localDraftDirectory, `${slug}.md`)
+      try {
+        await fsPromise.access(draftPath)
+      }
+      catch {
+        return null
+      }
+      const draft = getPostFromFile(draftPath, slug)
+      if (draft.frontmatter.status === 'draft') {
+        return draft
+      }
+    }
     return null
   }
 

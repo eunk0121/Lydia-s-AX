@@ -107,6 +107,21 @@ Post visibility is controlled by the optional `status` frontmatter field:
 
 If `status` is omitted, the post is treated as `published`.
 
+## Review FLOG drafts locally
+
+1. Run your authorized FLOG standalone workspace on `127.0.0.1` from its own directory. In FLOG's blog studio, start a blog draft, submit the topic and source notes, and wait for the draft to finish. FLOG uses its local Codex CLI session for generation. Use only an account authorized to process those notes. FLOG's `SB_BLOG_FAKE_MS` setting produces a fixed test reply when set, so leave it unset for real generation.
+2. Download the draft using the Markdown export in FLOG's blog editor. Keep the export outside this checkout. Read the Markdown before previewing it and review any embedded links or HTML. FLOG can use placeholder filenames for attached images. Keep those files outside the checkout and remove unresolved image references from the preview copy when needed.
+3. From the Lydia’s AX checkout, import the export and start the loopback-only development server.
+
+   ```bash
+   pnpm draft:import /path/to/flog-export.md ai-workflow
+   pnpm dev --hostname 127.0.0.1
+   ```
+
+4. Open `http://127.0.0.1:3000/flog-ai-workflow`. Edit the private preview at `posts/_drafts/flog-ai-workflow.md`. A repeat import with the same name leaves the reviewed draft intact. To compare a new export, import it with a different name.
+
+Files in `posts/_drafts/` are Git-ignored. Their previews are available by direct URL in development only, including when `ALLOW_DRAFTS=true` is used for ordinary posts in production. Private drafts are omitted from post lists, search, RSS, sitemap, and LLM files. Keep this dev server on loopback and share the draft with the owner through a private channel if they are reviewing remotely. Moving reviewed content into `posts/` is a separate publication decision.
+
 ## Assets
 
 Put static assets under `public`. Images used by posts and config usually belong in `public/images` and are referenced from the site root:
