@@ -52,9 +52,9 @@ function studioConfig() {
   const configured = process.env.FLOG_STUDIO_URL
   const password = process.env.FLOG_STUDIO_PASSWORD
   const url = URL.canParse(configured ?? '') ? new URL(configured ?? '') : null
-  const loopback = url && ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname)
-  if (!url || url.username || url.password || url.pathname !== '/' || url.search || url.hash
-    || (url.protocol !== 'https:' && !(loopback && url.protocol === 'http:')) || (!loopback && (password?.length ?? 0) === 0)) {
+  if (!url || !['127.0.0.1', '[::1]'].includes(url.hostname)
+    || !['http:', 'https:'].includes(url.protocol)
+    || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
     throw new FlogUnavailable()
   }
   return { origin: url.origin, password }

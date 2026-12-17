@@ -1,9 +1,9 @@
 import type { NextRequest } from 'next/server'
-import process from 'node:process'
 import { setTimeout } from 'node:timers/promises'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { draftId, enqueueDraft, FlogUnavailable, getDrafts } from '@/services/admin/flog'
+import { isLocalAdminRequest } from '@/services/admin/local'
 import { adminCookie, adminCookieOptions, clearLoginAttempts, issueAdminSession, takeLoginAttempt, validAdminPassword, validAdminSession } from '@/services/admin/session'
 
 const privateHeaders = {
@@ -19,6 +19,10 @@ function unauthorized() {
   return json({ error: '로그인이 필요합니다.' }, 401)
 }
 
+function unavailable() {
+  return json({ error: '요청한 경로가 없습니다.' }, 404)
+}
+
 function isAuthenticated(request: NextRequest) {
   return validAdminSession(request.cookies.get(adminCookie)?.value)
 }
@@ -26,8 +30,7 @@ function isAuthenticated(request: NextRequest) {
 function isSameOrigin(request: NextRequest) {
   const origin = request.headers.get('origin')
   const host = request.headers.get('host')
-  const protocol = process.env.VERCEL === '1' ? 'https:' : request.nextUrl.protocol
-  return host !== null && origin === `${protocol}//${host}`
+  return host !== null && origin === `${request.nextUrl.protocol}//${host}`
 }
 
 async function readInput(request: NextRequest): Promise<unknown> {
@@ -65,9 +68,7 @@ const loginInput = z.object({ password: z.string().min(1).max(1024) })
 const draftInput = z.object({ topic: z.string().trim().min(1).max(160), notes: z.string().trim().max(1780) })
 
 async function login(request: NextRequest) {
-  // Vercel supplies its own client address header. Other hosts share a local bucket.
-  const client = (process.env.VERCEL === '1' ? request.headers.get('x-vercel-forwarded-for')?.slice(0, 64) : undefined) ?? 'local'
-  if (!takeLoginAttempt(client)) {
+  if (!takeLoginAttempt()) {
     return json({ error: '잠시 후에 다시 시도해 주세요.' }, 429)
   }
 
@@ -82,7 +83,7 @@ async function login(request: NextRequest) {
     return unauthorized()
   }
 
-  clearLoginAttempts(client)
+  clearLoginAttempts()
   const response = json({ ok: true })
   response.cookies.set(adminCookie, token, adminCookieOptions)
   return response
@@ -99,11 +100,14 @@ interface RouteContext {
 }
 
 export async function GET(request: NextRequest, context: RouteContext) {
+  if (!isLocalAdminRequest(request.headers.get('host'))) {
+    return unavailable()
+  }
   if (!isAuthenticated(request)) {
     return unauthorized()
   }
   if ((await context.params).action.join('/') !== 'drafts') {
-    return json({ error: '요청한 경로가 없습니다.' }, 404)
+    return unavailable()
   }
 
   const id = request.nextUrl.searchParams.get('id')
@@ -120,6 +124,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
+  if (!isLocalAdminRequest(request.headers.get('host'))) {
+    return unavailable()
+  }
   const action = (await context.params).action.join('/')
   if (action !== 'login' && !isAuthenticated(request)) {
     return unauthorized()
@@ -149,6 +156,6 @@ export async function POST(request: NextRequest, context: RouteContext) {
       }
     }
     default:
-      return json({ error: '요청한 경로가 없습니다.' }, 404)
+      return unavailable()
   }
 }

@@ -156,21 +156,36 @@ Before deploying:
 
 ## Generate and review private FLOG drafts
 
-Lydia’s AX provides a password-protected `/admin` page. Create a draft by entering a topic and any approved reference notes, then open it from the private draft list once FLOG has finished writing. The page uses FLOG’s existing blog queue and project store. The web interface provides generation and review only.
+Run the FLOG workspace and Lydia’s AX on the same Mac. The administrator page and API are disabled on Vercel. The public blog uses the deployment steps above.
 
-### Configure the connection
+### Start FLOG locally
 
-Copy `.env.example` to `.env.local` for local development. For Vercel, set the same variables in **Project Settings → Environment Variables** for the deployment environments where the administrator should have access.
+Use the authorized standalone FLOG workspace in its own directory. Set `SB_DATA_DIR` to a dedicated local directory outside both repositories. If the workspace uses `STUDIO_PASSWORD`, set it in the terminal that starts FLOG. Leave `SB_BLOG_FAKE_MS` unset for actual generation with the existing authorized local Codex session.
 
-| Variable               | Purpose                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `ADMIN_PASSWORD`       | Administrator login password                                                          |
-| `ADMIN_SESSION_SECRET` | Independent random secret of at least 32 bytes for signing administrator cookies      |
-| `FLOG_STUDIO_URL`      | Origin of an existing, authorized FLOG workspace reachable from the Lydia’s AX server |
-| `FLOG_STUDIO_PASSWORD` | Server-side password matching `STUDIO_PASSWORD` in that FLOG workspace                |
+From the FLOG directory, install its dependencies and bind Vite to loopback.
 
-Use a dedicated FLOG workspace with an empty data directory (`SB_DATA_DIR`) and access limited to the site owner. For a remote connection, FLOG must be reachable over HTTPS with its password configured. For local verification, a FLOG workspace bound to loopback can use HTTP. Start FLOG from its own directory so its assets, source files, and generated drafts stay outside this Git checkout.
+```bash
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
 
-FLOG uses its own authorized Codex session. Set `SB_BLOG_FAKE_MS` in **FLOG** to use its built-in test reply with the actual queue and store. Leave it unset for real generation. The owner should use notes authorized for that provider.
+### Start Lydia’s AX locally
 
-If either administrator setting is missing, sign-in and all authenticated APIs deny access. Sessions expire after eight hours. The basic login limit is per running instance, and each unsuccessful password check has a fixed delay. Across multiple serverless instances the limits are independent.
+Copy `.env.example` to `.env.local` in Lydia’s AX and configure these settings there.
+
+| Variable               | Purpose                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `ADMIN_PASSWORD`       | Administrator login password                                                     |
+| `ADMIN_SESSION_SECRET` | Independent random secret of at least 32 bytes for signing administrator cookies |
+| `FLOG_STUDIO_URL`      | Local FLOG origin. Use `http://127.0.0.1:5173` with the command above            |
+| `FLOG_STUDIO_PASSWORD` | Password matching the local FLOG `STUDIO_PASSWORD`, if one is set                |
+
+From the Lydia’s AX checkout, run `pnpm dev --hostname 127.0.0.1`. Open `http://127.0.0.1:3000/admin`, sign in, and enter a topic with approved reference notes. Select the resulting draft once it is ready, then sign out when you are done. The feature generates and previews private drafts; transferring a reviewed draft into `posts/` is a separate workflow.
+
+If either administrator setting is missing, authentication fails. A session expires after eight hours. The local server limits failed login attempts and delays each failed password check.
+
+### Draft interface
+
+- `POST /api/admin/drafts` accepts `topic` and `notes` and returns an `id` with status 202. The adapter reserves a project with FLOG’s `PUT /api/studio-store` and starts the queue with `POST /api/studio-blog`, passing the `projectId` and `prompt`.
+- `GET /api/admin/drafts?id=<id>` returns the private list with the selected completed article’s `markdown`, `category` and `tags` alongside its `id`, `title`, `status` and `updatedAt`. The adapter combines `GET /api/studio-store` and `GET /api/studio-blog`. FLOG also supports a project lookup at `GET /api/studio-blog?project=<id>`.
+- Lydia’s AX draft IDs use `lydia-ax-<UUID>`. FLOG saves the corresponding `kind: blog` project in the `sb-projects` entry in `$SB_DATA_DIR/store.json`. The source article is the project’s `blog` object, including its `title`, `lede`, optional `callout`, `category`, `tags` and `sections[].blocks`. The administrator preview derives Markdown from those fields. These drafts remain in FLOG’s local store.

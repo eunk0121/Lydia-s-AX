@@ -57,36 +57,22 @@ export const adminCookieOptions = {
   maxAge: sessionSeconds,
 } as const
 
-const loginAttempts = new Map<string, { count: number, expires: number }>()
 const loginWindow = 60_000
 const loginLimit = 5
+let attempts = { count: 0, expires: 0 }
 
-export function takeLoginAttempt(client: string) {
+export function takeLoginAttempt() {
   const now = Date.now()
-  const current = loginAttempts.get(client)
-  if (current && current.expires > now) {
-    if (current.count >= loginLimit) {
-      return false
-    }
-    current.count += 1
-    return true
+  if (attempts.expires <= now) {
+    attempts = { count: 0, expires: now + loginWindow }
   }
-
-  if (loginAttempts.size >= 1024) {
-    for (const [key, attempt] of loginAttempts) {
-      if (attempt.expires <= now) {
-        loginAttempts.delete(key)
-      }
-    }
-    if (loginAttempts.size >= 1024) {
-      return false
-    }
+  if (attempts.count >= loginLimit) {
+    return false
   }
-
-  loginAttempts.set(client, { count: 1, expires: now + loginWindow })
+  attempts.count += 1
   return true
 }
 
-export function clearLoginAttempts(client: string) {
-  loginAttempts.delete(client)
+export function clearLoginAttempts() {
+  attempts = { count: 0, expires: 0 }
 }

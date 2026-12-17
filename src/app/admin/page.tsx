@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { notFound } from 'next/navigation'
+import { isLocalAdminRequest } from '@/services/admin/local'
 import { adminCookie, validAdminSession } from '@/services/admin/session'
 import { AdminDrafts } from './AdminDrafts'
 import { AdminLogin } from './AdminLogin'
@@ -12,6 +14,9 @@ export const metadata: Metadata = {
 }
 
 export default async function AdminPage() {
+  if (!isLocalAdminRequest((await headers()).get('host'))) {
+    notFound()
+  }
   const session = (await cookies()).get(adminCookie)?.value
   return validAdminSession(session) ? <AdminDrafts /> : <AdminLogin />
 }
