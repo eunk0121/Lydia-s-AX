@@ -173,19 +173,57 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 Copy `.env.example` to `.env.local` in Lydia’s AX and configure these settings there.
 
-| Variable               | Purpose                                                                          |
-| ---------------------- | -------------------------------------------------------------------------------- |
-| `ADMIN_PASSWORD`       | Administrator login password                                                     |
-| `ADMIN_SESSION_SECRET` | Independent random secret of at least 32 bytes for signing administrator cookies |
-| `FLOG_STUDIO_URL`      | Local FLOG origin. Use `http://127.0.0.1:5173` with the command above            |
-| `FLOG_STUDIO_PASSWORD` | Password matching the local FLOG `STUDIO_PASSWORD`, if one is set                |
+| Variable                | Purpose                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `ADMIN_PASSWORD`        | Administrator login password                                                                  |
+| `ADMIN_SESSION_SECRET`  | Independent random secret of at least 32 bytes for signing administrator cookies              |
+| `FLOG_STUDIO_URL`       | Local FLOG origin. Use `http://127.0.0.1:5173` with the command above                         |
+| `FLOG_STUDIO_PASSWORD`  | Password matching the local FLOG `STUDIO_PASSWORD`, if one is set                             |
+| `GITHUB_PUBLISH_TOKEN`  | GitHub token with `Contents: Read and write` on `eunk0121/Lydia-s-AX` (see quick setup below) |
+| `GITHUB_PUBLISH_REPO`   | Target GitHub repository (`owner/repo`). Defaults to `eunk0121/Lydia-s-AX`                    |
+| `GITHUB_PUBLISH_BRANCH` | Target branch to commit `posts/<slug>.md`. Defaults to `main`                                 |
+| `BLOG_PUBLISH_DRY_RUN`  | Optional. Set to `true` to validate conversion and UI flow without pushing to GitHub          |
 
-From the Lydia’s AX checkout, run `pnpm dev --hostname 127.0.0.1`. Open `http://127.0.0.1:3000/admin`, sign in, and enter a topic with approved reference notes. Select the resulting draft once it is ready, then sign out when you are done. The feature generates and previews private drafts; transferring a reviewed draft into `posts/` is a separate workflow.
+From the Lydia’s AX checkout, run `pnpm dev --hostname 127.0.0.1`. Open `http://127.0.0.1:3000/admin`, sign in, and enter a topic with approved reference notes. Select the resulting draft once it is ready, review the generated Markdown, adjust `slug`/`title`/`category`/`tags` if needed, confirm once, and click **블로그에 발행**. Sign out when you are done.
 
 If either administrator setting is missing, authentication fails. A session expires after eight hours. The local server limits failed login attempts and delays each failed password check.
 
-### Draft interface
+### Publish selected drafts to Vercel (1-minute guide)
+
+Publishing uses the **GitHub Contents API** (`PUT /repos/{owner}/{repo}/contents/posts/{slug}.md` on `main`) rather than running local `git push`. This keeps commits atomic on `main` even when your local working tree is dirty, checked out on another branch, or signed into a different `gh` account, and prevents accidental overwrites with an explicit pre-flight existence check (`409 Conflict`).
+
+1. **Set `GITHUB_PUBLISH_TOKEN` in `.env.local`** (never commit `.env.local`):
+   - Quick option on macOS using your existing GitHub CLI session:
+
+     ```bash
+     gh auth token --user eunk0121
+     ```
+
+   - Or create a fine-grained GitHub Personal Access Token scoped strictly to `eunk0121/Lydia-s-AX` with **Contents: Read and write** permission.
+   - Add the token (and optional defaults) to `.env.local`:
+
+     ```bash
+     GITHUB_PUBLISH_TOKEN=<your-token>
+     GITHUB_PUBLISH_REPO=eunk0121/Lydia-s-AX
+     GITHUB_PUBLISH_BRANCH=main
+     ```
+
+2. **Start FLOG and Lydia’s AX locally**:
+   - Terminal 1 (FLOG): `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`
+   - Terminal 2 (Lydia’s AX): `pnpm dev --hostname 127.0.0.1`
+3. **Generate, review, and publish**:
+   - Open `http://127.0.0.1:3000/admin` and log in.
+   - Generate a draft or select an existing ready draft from **비공개 초안**.
+   - In the **블로그에 발행** panel, check/edit `slug` (lowercase ASCII letters, digits, hyphens only), `title`, `category`, and `tags`.
+   - Click **블로그에 발행**, review the target file path (`posts/<slug>.md`) and expected URL (`https://lydia-s-ax.vercel.app/<slug>`), then click **발행 확정**.
+4. **Automatic Vercel deployment**:
+   - The commit lands directly on `main`, triggering Vercel’s production build automatically (typically live within ~1 minute) and updating RSS (`public/feed.xml`), `public/llms.txt`, `public/llms-full.txt`, and `sitemap.xml` on build.
+   - To verify the entire flow locally without committing to `main`, temporarily set `BLOG_PUBLISH_DRY_RUN=true` in `.env.local`.
+
+### Draft and publish interface
 
 - `POST /api/admin/drafts` accepts `topic` and `notes` and returns an `id` with status 202. The adapter reserves a project with FLOG’s `PUT /api/studio-store` and starts the queue with `POST /api/studio-blog`, passing the `projectId` and `prompt`.
 - `GET /api/admin/drafts?id=<id>` returns the private list with the selected completed article’s `markdown`, `category` and `tags` alongside its `id`, `title`, `status` and `updatedAt`. The adapter combines `GET /api/studio-store` and `GET /api/studio-blog`. FLOG also supports a project lookup at `GET /api/studio-blog?project=<id>`.
+- `GET /api/admin/publish` returns non-secret publish configuration status (`configured`, `repo`, `branch`, `siteUrl`, `dryRun`) for authenticated local admin sessions.
+- `POST /api/admin/publish` accepts `draftId`, `slug`, `title`, optional `category`, `tags`, and `overwrite`, loads the ready FLOG draft server-side, converts it to SuzuBlog Markdown with YAML-safe frontmatter (`status: published`), checks for an existing `posts/<slug>.md` (`409 Conflict` unless `overwrite: true`), and commits to `GITHUB_PUBLISH_BRANCH` via GitHub Contents API (`201 Created` on new post, `200 OK` on overwrite).
 - Lydia’s AX draft IDs use `lydia-ax-<UUID>`. FLOG saves the corresponding `kind: blog` project in the `sb-projects` entry in `$SB_DATA_DIR/store.json`. The source article is the project’s `blog` object, including its `title`, `lede`, optional `callout`, `category`, `tags` and `sections[].blocks`. The administrator preview derives Markdown from those fields. These drafts remain in FLOG’s local store.

@@ -2,9 +2,20 @@ import type { NextRequest } from 'next/server'
 import { setTimeout } from 'node:timers/promises'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { draftId, enqueueDraft, FlogUnavailable, getDrafts } from '@/services/admin/flog'
+import { draftId, enqueueDraft, FlogUnavailable, getDraftById, getDrafts } from '@/services/admin/flog'
 import { isLocalAdminRequest } from '@/services/admin/local'
+import { formatFlogDraftAsPost } from '@/services/admin/postFormat'
+import {
+  getPublishStatus,
+  PublishAuthError,
+  PublishConfigError,
+  PublishConflictError,
+  publishMarkdownPost,
+  PublishUpstreamError,
+} from '@/services/admin/publish'
 import { adminCookie, adminCookieOptions, clearLoginAttempts, issueAdminSession, takeLoginAttempt, validAdminPassword, validAdminSession } from '@/services/admin/session'
+import { validateSlug } from '@/services/admin/slug'
+import { getConfig } from '@/services/config'
 
 const privateHeaders = {
   'Cache-Control': 'private, no-store',
@@ -66,6 +77,14 @@ async function readInput(request: NextRequest): Promise<unknown> {
 
 const loginInput = z.object({ password: z.string().min(1).max(1024) })
 const draftInput = z.object({ topic: z.string().trim().min(1).max(160), notes: z.string().trim().max(1780) })
+const publishInput = z.object({
+  draftId: z.string().regex(draftId),
+  slug: z.string(),
+  title: z.string().trim().min(1).max(100),
+  category: z.string().trim().max(120).nullish(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  overwrite: z.boolean().optional(),
+})
 
 async function login(request: NextRequest) {
   if (!takeLoginAttempt()) {
@@ -95,6 +114,63 @@ function flogError(error: unknown) {
     : json({ error: 'FLOG 요청을 처리할 수 없습니다. 연결 상태를 확인해 주세요.' }, 502)
 }
 
+function publishError(error: unknown) {
+  if (error instanceof PublishConfigError) {
+    return json({ error: error.message, code: error.code }, 503)
+  }
+  if (error instanceof PublishConflictError) {
+    return json({ error: error.message, code: error.code, path: error.path }, 409)
+  }
+  if (error instanceof PublishAuthError || error instanceof PublishUpstreamError) {
+    return json({ error: error.message, code: error.code }, 502)
+  }
+  return json({ error: '블로그 발행 중 오류가 발생했습니다.' }, 502)
+}
+
+async function publishDraft(request: NextRequest) {
+  const input = publishInput.safeParse(await readInput(request))
+  if (!input.success) {
+    return json({ error: '발행 입력값(초안, 제목, 태그)을 확인해 주세요.', code: 'INVALID_INPUT' }, 400)
+  }
+
+  const slugCheck = validateSlug(input.data.slug)
+  if (!slugCheck.ok) {
+    return json({ error: slugCheck.error, code: 'INVALID_SLUG' }, 400)
+  }
+
+  let draft: Awaited<ReturnType<typeof getDraftById>>
+  try {
+    draft = await getDraftById(input.data.draftId)
+  }
+  catch (error) {
+    return flogError(error)
+  }
+
+  if (draft === null) {
+    return json({ error: '선택한 초안을 찾을 수 없거나 아직 작성 중입니다.', code: 'DRAFT_NOT_READY' }, 404)
+  }
+
+  const formatted = formatFlogDraftAsPost(draft, {
+    slug: slugCheck.slug,
+    title: input.data.title,
+    category: input.data.category,
+    tags: input.data.tags,
+    thumbnail: getConfig().background,
+  })
+
+  try {
+    const result = await publishMarkdownPost({
+      slug: formatted.slug,
+      markdown: formatted.markdown,
+      overwrite: input.data.overwrite,
+    })
+    return json(result, result.overwritten ? 200 : 201)
+  }
+  catch (error) {
+    return publishError(error)
+  }
+}
+
 interface RouteContext {
   params: Promise<{ action: string[] }>
 }
@@ -106,7 +182,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
   if (!isAuthenticated(request)) {
     return unauthorized()
   }
-  if ((await context.params).action.join('/') !== 'drafts') {
+  const action = (await context.params).action.join('/')
+  if (action === 'publish') {
+    return json({ publish: getPublishStatus() })
+  }
+  if (action !== 'drafts') {
     return unavailable()
   }
 
@@ -155,6 +235,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
         return flogError(error)
       }
     }
+    case 'publish':
+      return publishDraft(request)
     default:
       return unavailable()
   }

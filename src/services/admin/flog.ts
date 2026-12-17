@@ -123,6 +123,48 @@ function previewMarkdown(post: z.infer<typeof postSchema>) {
   return lines.filter(Boolean).join('\n\n')
 }
 
+export interface ReadyFlogDraft {
+  id: string
+  title: string
+  category: string | null | undefined
+  tags: string[] | undefined
+  markdown: string
+  updatedAt: number
+}
+
+export async function getDraftById(id: string): Promise<ReadyFlogDraft | null> {
+  if (!draftId.test(id)) {
+    return null
+  }
+  const [store, queue] = await Promise.all([flogFetch('/api/studio-store'), flogFetch('/api/studio-blog')])
+  const source = projectsSchema.parse(JSON.parse(storeSchema.parse(store).items['sb-projects'] ?? '[]'))
+  const jobs = queueSchema.parse(queue).jobs
+  for (const item of source) {
+    const result = projectSchema.safeParse(item)
+    if (!result.success || result.data.id !== id) {
+      continue
+    }
+    const project = result.data
+    const queued = jobs[project.id]?.state
+    if (queued === 'running' || queued === 'waiting') {
+      return null
+    }
+    const post = postSchema.safeParse(project.blog)
+    if (!post.success) {
+      return null
+    }
+    return {
+      id: project.id,
+      title: post.data.title,
+      category: post.data.category,
+      tags: post.data.tags,
+      markdown: previewMarkdown(post.data),
+      updatedAt: project.updatedAt,
+    }
+  }
+  return null
+}
+
 export async function getDrafts(selected: string | null) {
   // FLOG has a shared store. Only this integration's blog projects reach the browser.
   const [store, queue] = await Promise.all([flogFetch('/api/studio-store'), flogFetch('/api/studio-blog')])

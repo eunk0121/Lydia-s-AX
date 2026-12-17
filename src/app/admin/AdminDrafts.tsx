@@ -1,17 +1,20 @@
 'use client'
 
 import type { FormEvent } from 'react'
+import type { PublishStatus } from '@/services/admin/publish'
 import { useEffect, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { z } from 'zod'
 
+import { AdminPublishPanel } from './AdminPublishPanel'
 import { actionResponse, adminRequest, buttonClass, inputClass, message } from './request'
 
 const draftSchema = z.object({
   id: z.string(),
   title: z.string(),
   status: z.enum(['waiting', 'running', 'ready', 'failed']),
+  updatedAt: z.number().optional(),
   category: z.string().nullish(),
   tags: z.array(z.string()).optional(),
   markdown: z.string().optional(),
@@ -21,7 +24,11 @@ const createResponse = z.object({ id: z.string() })
 
 const stateLabels = { waiting: '대기 중', running: '작성 중', ready: '검토 가능', failed: '생성 실패' }
 
-export function AdminDrafts() {
+interface AdminDraftsProps {
+  publishStatus: PublishStatus
+}
+
+export function AdminDrafts({ publishStatus }: AdminDraftsProps) {
   const [drafts, setDrafts] = useState<z.infer<typeof draftSchema>[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
@@ -150,12 +157,21 @@ export function AdminDrafts() {
                   {preview.markdown === undefined
                     ? <p>{stateLabels[preview.status]}</p>
                     : (
-                        <div className="post-content">
-                          <Markdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={['img']} unwrapDisallowed>
-                            {preview.markdown}
-                          </Markdown>
-                          {preview.tags !== undefined && preview.tags.length > 0 ? <p>{preview.tags.join(' · ')}</p> : null}
-                        </div>
+                        <>
+                          {preview.status === 'ready' && (
+                            <AdminPublishPanel
+                              key={preview.id}
+                              draft={preview}
+                              publishStatus={publishStatus}
+                            />
+                          )}
+                          <div className="post-content">
+                            <Markdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={['img']} unwrapDisallowed>
+                              {preview.markdown}
+                            </Markdown>
+                            {preview.tags !== undefined && preview.tags.length > 0 ? <p>{preview.tags.join(' · ')}</p> : null}
+                          </div>
+                        </>
                       )}
                 </>
               )
