@@ -24,6 +24,6 @@ autoSlug: false
 - **GitHub**: [github.com/eunk0121](https://github.com/eunk0121)
 - **LinkedIn**: 추후 연결 예정 (`config.yml`의 `linkedin_username` 설정 시 헤더/푸터 아이콘이 함께 노출됩니다)
 - **YouTube Shorts**: 추후 연결 예정 (`config.yml`의 `youtube_id` 설정 시 아이콘이 함께 노출됩니다)
-- **Email**: [lekyg87@gmail.com](mailto:lekyg87@gmail.com)
+- **Email**: [lydia.ax26@gmail.com](mailto:lydia.ax26@gmail.com)
 
 실무에 닿는 AI 경험과 프로덕트 이야기로 자주 찾아뵙겠습니다.
