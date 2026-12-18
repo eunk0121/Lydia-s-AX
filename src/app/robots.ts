@@ -18,7 +18,6 @@ function robots(): MetadataRoute.Robots {
   ]
 
   const disallowList = [
-    '/admin',
     '/api',
     '/_next',
   ]
