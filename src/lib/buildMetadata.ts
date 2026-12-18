@@ -34,14 +34,13 @@ export const buildMetadata = ({
     ...keywords, // Unpack keywords
     'Blog',
     'Personal',
-    'SuzuBlog',
   ])
 
   const basicMetadata: Metadata = {
     title,
     description,
-    applicationName: 'Suzu Blog',
-    generator: 'Next.js with Suzu Blog',
+    applicationName: config.title,
+    generator: 'Next.js',
     keywords: metaKeywords,
     openGraph: {
       type: ogType,
@@ -57,7 +56,7 @@ export const buildMetadata = ({
       title,
       description,
     },
-    creator: 'ZL-Asica',
+    creator: config.author.name,
     publisher: config.author.name,
     robots: { index, follow },
     authors: [{ name: config.author.name, url: config.author.link }],

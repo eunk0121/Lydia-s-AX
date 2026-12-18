@@ -111,7 +111,7 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result }}
         with:
           script: |
-            const marker = "<!-- suzublog-pr-checks -->";
+            const marker = "<!-- blog-pr-checks -->";
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
 
             const icon = (o) => (o === "success" ? "✅" : o === "failure" ? "❌" : "⏭️");
@@ -121,7 +121,7 @@ jobs:
 
             const body = [
               marker,
-              "### 🧪 SuzuBlog PR Checks",
+              "### 🧪 Lydia's AX PR Checks",
               "",
               `- 🚨 Lint: ${icon(lint)} **${lint}**`,
               `- 🏗️ Build: ${icon(build)} **${build}**`,

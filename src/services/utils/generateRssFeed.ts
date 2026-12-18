@@ -21,7 +21,7 @@ const generateRssFeed = async (
     language: config.lang || 'en',
     copyright: `All rights reserved ${new Date().getFullYear()} by ${config.author.name}`,
     pubDate: new Date(),
-    generator: 'Next.js + RSS for Node provided by ZL Asica',
+    generator: 'Next.js',
   }
 
   let feed: RSS

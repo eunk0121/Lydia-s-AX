@@ -1,20 +1,17 @@
 {
-  "name": "suzu-blog",
+  "name": "lydias-ax",
   "version": "1.14.0",
   "private": true,
   "packageManager": "pnpm@12.16.1",
   "author": {
-    "name": "ZL Asica",
-    "email": "zl@zla.app",
-    "url": "https://github.com/ZL-Asica/"
+    "name": "Lydia",
+    "url": "https://github.com/eunk0121"
   },
-  "funding": "https://github.com/sponsors/ZL-Asica",
-  "homepage": "https://github.com/ZL-Asica/SuzuBlog",
+  "homepage": "https://lydia-s-ax.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ZL-Asica/SuzuBlog.git"
+    "url": "git+https://github.com/eunk0121/Lydia-s-AX.git"
   },
-  "bugs": "https://github.com/ZL-Asica/SuzuBlog/issues",
   "scripts": {
     "dev": "next dev",
     "build": "pnpm run lint:fix && next build",

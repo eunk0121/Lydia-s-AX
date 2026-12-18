@@ -23,12 +23,12 @@ const FriendLinks = ({
         links.push(parsed.data)
       }
       else {
-        console.error('[SuzuBlog-friends] Failed to parse Friend Links JSON:', parsed.error)
+        console.error('[friends] Failed to parse Friend Links JSON:', parsed.error)
       }
     }
   }
   catch (error) {
-    console.error('[SuzuBlog-friends] Failed to parse Friend Links JSON:', error)
+    console.error('[friends] Failed to parse Friend Links JSON:', error)
     return (
       <div className="text-red-500 font-bold">
         Invalid Friend Links JSON. Please check the input format of your markdown file.
