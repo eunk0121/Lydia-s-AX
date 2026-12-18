@@ -1,95 +1,56 @@
-# SuzuBlog 🎐
+# Lydia's AX
 
-[English](./README.md) | [中文](./README_ZH.md) | [日本語](./README_JA.md)
+**AI를 업무에 도입하려는 실무자를 위한 AX 칼럼 · 가이드 · 일상 블로그**
 
-> **Suzu** (鈴) means "bell" in Japanese — a minimalist **Next.js + Markdown** blog template.
+- **사이트**: https://lydia-s-ax.vercel.app
+- **배포**: `main` 브랜치 push 시 Vercel 자동 배포
+- **글 작성 도구**: [LB auto](https://github.com/eunk0121/lb-auto) (로컬 전용, 생성·편집·저장)
 
-🚀 **[Live Demo](https://www.zla.pub)** | 📚 **[Documentation](https://suzu.zla.app)**
+## ㅁ 로컬 실행
 
-If you enjoy using it, please consider giving it a star! ⭐ I hope you find it as enjoyable as I do!
-
-[![GitHub License][license-badge]][license-link] [![Latest Release][release-badge]][release-link]
-
-[![Node.js][node-badge]][node-link] [![pnpm Version][pnpm-badge]][pnpm-link] | [![Next.js][nextjs-badge]][nextjs-link] [![Tailwind CSS][tailwind-badge]][tailwind-link] | [![Vercel][vercel-badge]][vercel-link] [![Eslint][eslint-badge]][eslint-link] [![Prettier][prettier-badge]][prettier-link]
-
-## ✨ Features
-
-- **🚀 Next.js Powered** – Supports ISR & SSG for lightning-fast performance.
-- **📄 Markdown Support** – Code highlighting with copy button, LaTeX rendering, optimized images, and elegant styling.
-- **🔍 SEO Ready** – Auto-generates sitemap, Open Graph, Twitter Cards, and more.
-- **🌍 Multi-Language** – Supports English, Chinese, Japanese, and more via `config.yml`.
-- **📺 Anime List** – Fetch & display anime info from AniList API.
-- **🌓 Dark Mode** – Adapts to system preferences seamlessly.
-- **📢 RSS Feed** – Auto-generated RSS for easy content distribution.
-- **♿ Accessibility First** – Semantic HTML, ARIA support, WCAG-compliant colors.
-- **⚛️ LLM Support** – Auto-generated `llms.txt` and `llms-full.txt` files for LLMs like ChatGPT, Claude, and more.
-
-## **🚀 Get Started**
-
-Ready to launch your own Suzu Blog? Just click the button below to deploy instantly with Vercel:
-
-[![Deploy with Vercel][vercel-button]][vercel-deploy-link]
-
-Need help with setup, customization, or deployment? Check out the full documentation:
-
-📖 **[Suzu Blog Docs](https://suzu.zla.app)**
-
-## 📚 Repository Docs
-
-- [Architecture](./ARCHITECTURE.md) | [中文](./ARCHITECTURE_ZH.md)
-- [Development Guide](./DEVELOPMENT.md) | [中文](./DEVELOPMENT_ZH.md)
-- [Contribution Guide](./CONTRIBUTING.md) | [中文](./CONTRIBUTING_ZH.md)
-
-## 🏗️ Project Structure
-
-```plaintext
-.
-├── config.yml                # Global configuration file
-├── posts                     # Markdown posts directory
-│   └── _pages                # Special pages (About/Friends)
-├── public                    # Static assets directory
-│   └── images                # Image resources
-├── src                       # Project source code
-│   ├── app                   # Next.js App Router
-│   ├── components            # Reusable components
-│   ├── services              # Logic for content parsing, configuration, etc.
-│   ├── schemas               # Zod schemas
-│   └── types                 # Global type definitions
-├── package.json              # Project dependencies and scripts
-└── pnpm-lock.yaml            # pnpm dependency lock file
+```sh
+pnpm install
+pnpm dev            # http://localhost:3000
+pnpm run lint:ci    # 린트
+pnpm build          # 린트 자동 수정 후 프로덕션 빌드
 ```
 
-## ❤️ About Suzu
+- **권장 환경**: Node.js LTS, `package.json`의 `packageManager`에 지정된 pnpm
 
-After years of frustration with the maintenance, security risks, and performance issues of other frameworks, I decided to create Suzu Blog using **Next.js**. It is simple, efficient, and highly customizable, designed for anyone looking to build a modern blog quickly.
+## ㅁ 글 작성
 
-## 🔗 Community Support
+- **위치**: `posts/<slug>.md` (파일명이 주소), 소개·추천 링크 페이지는 `posts/_pages/`
+- **이미지**: `public/images/` (글 썸네일은 `public/images/posts/<slug>.jpg`)
+- **요약 구분**: 본문에 `<!--more-->`를 넣으면 그 앞까지가 목록 요약
 
-**Contribute**: Contributions are welcome! Please refer to the [Contribution Guide](./CONTRIBUTING.md).
+```yaml
+---
+title: 글 제목
+date: '2026-12-18 09:00:00'
+thumbnail: /images/posts/<slug>.jpg # 없으면 config.yml의 background
+categories:
+  - 칼럼 # 칼럼 · 가이드 · 일상
+tags:
+  - AX
+showComments: false
+status: draft # 아래 표 참고
+---
+```
 
-## 📜 License
+| status      | 운영 사이트                                    | 목록·RSS·사이트맵 | 검색엔진 |
+| ----------- | ---------------------------------------------- | ----------------- | -------- |
+| `published` | 공개                                           | 포함              | 색인     |
+| `unlisted`  | 링크로만 접근                                  | 제외              | 비색인   |
+| `draft`     | 비노출 (로컬·`ALLOW_DRAFTS=true`에서만 표시)   | 제외              | 비색인   |
+| `hidden`    | 비노출 (로컬 + `ALLOW_HIDDEN=true`에서만 표시) | 제외              | 비색인   |
 
-This project is licensed under the [AGPL-3.0 License][license-link]. See the [LICENSE](./LICENSE) file for details.
+## ㅁ 설정
 
-<!-- Badges / Links -->
+- **사이트 정보·메뉴·소셜 링크**: [config.yml](./config.yml)
+- **UI 문구(한국어)**: `src/services/config/locales/ko.ts`
 
-[eslint-badge]: https://img.shields.io/badge/eslint-4B32C3?logo=eslint&logoColor=white
-[eslint-link]: https://www.npmjs.com/package/eslint-config-zl-asica
-[license-badge]: https://img.shields.io/github/license/ZL-Asica/SuzuBlog
-[license-link]: ./LICENSE
-[nextjs-badge]: https://img.shields.io/badge/Next.js-black?logo=next.js&logoColor=white
-[nextjs-link]: https://nextjs.org
-[node-badge]: https://img.shields.io/badge/node%3E=20.9.0-339933?logo=node.js&logoColor=white
-[node-link]: https://nodejs.org/
-[pnpm-badge]: https://img.shields.io/github/package-json/packageManager/ZL-Asica/SuzuBlog?label=&logo=pnpm&logoColor=fff&color=F69220
-[pnpm-link]: https://pnpm.io/
-[prettier-badge]: https://img.shields.io/badge/Prettier-F7B93E?logo=Prettier&logoColor=white
-[prettier-link]: https://www.npmjs.com/package/@zl-asica/prettier-config
-[release-badge]: https://img.shields.io/github/v/release/ZL-Asica/SuzuBlog?display_name=release&label=SuzuBlog&color=fc8da3
-[release-link]: https://github.com/ZL-Asica/SuzuBlog/releases/
-[tailwind-badge]: https://img.shields.io/badge/Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white
-[tailwind-link]: https://tailwindcss.com/
-[vercel-badge]: https://img.shields.io/badge/Vercel-%23000000.svg?logo=vercel&logoColor=white
-[vercel-button]: https://vercel.com/button
-[vercel-deploy-link]: https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FZL-Asica%2FSuzuBlog&env=ENABLE_EXPERIMENTAL_COREPACK&envDescription=This%20is%20option%20to%20enable%20corepack%20by%20default%20to%20use%20pnpm.%20Set%20this%20to%201.&envLink=https%3A%2F%2Fvercel.com%2Fdocs%2Fbuilds%2Fconfigure-a-build%23corepack&project-name=suzu-blog&repository-name=SuzuBlog&redirect-url=https%3A%2F%2Fsuzu.zla.app%2F&demo-title=ZLA%20%E5%B0%8F%E7%AB%99%20(Demo)&demo-description=ZL%20Asica%2C%20the%20creator%20of%20SuzuBlog%2C%20personal%20Blog.&demo-url=https%3A%2F%2Fzla.pub%2F
-[vercel-link]: https://vercel.com
+## ㅁ 라이선스
+
+- **라이선스**: [AGPL-3.0](./LICENSE)
+- **출처 고지**: 오픈소스 블로그 엔진 SuzuBlog(© ZL Asica, AGPL-3.0)를 수정한 저장소
+  - AGPL 조건상 수정 사실과 원 라이선스 고지는 유지 필요

@@ -4,11 +4,11 @@
 # The name of your blog, used in titles and meta tags.
 title: "Lydia's AX"
 # A short description that appears after the main title.
-subTitle: PM 포트폴리오 · AI Experience(AX) 칼럼
+subTitle: AI를 도입하는 실무자를 위한 AX 칼럼 · 가이드 · 일상
 # A longer description for SEO and meta tags.
-description: 'PM 포트폴리오와 AX(AI Experience) 실무 칼럼을 기록하는 Lydia의 블로그입니다. AI 워크플로우 설계, AX 도입기, 프로덕트 회고를 공유합니다.'
+description: 'AI를 업무에 도입하려는 실무자를 위해 PM Lydia가 매일 쓰는 AX(AI Experience) 칼럼, 따라 하는 가이드, 그리고 일상 기록입니다.'
 # Comma-separated keywords for SEO purposes.
-keywords: 'Lydia, AX, AI Experience, PM, Product Manager, AI 도입, AI 워크플로우, 포트폴리오, 블로그'
+keywords: 'Lydia, AX, AI Experience, AI 도입, AI 실무, AI 가이드, AI 워크플로우, PM, 블로그'
 author:
   name: Lydia # Your name, displayed as the author of the blog.
   link: 'https://lydia-s-ax.vercel.app' # Link to your personal website or blog.
@@ -24,7 +24,7 @@ avatar: /images/avatar.jpg
 # Used as the default thumbnail for posts without thumbnails.
 background: /images/background.jpg
 # Slogan displayed on your homepage, under your avatar.
-slogan: 실무에 닿는 AI 경험(AX)과 프로덕트 기록
+slogan: AI를 일에 들이는 실무자의 매일 기록
 # Google Analytics tracking ID (e.g., 'G-XXXXXXXXXX'). Leave empty if you do not want to use Google Analytics.
 googleAnalytics:
 

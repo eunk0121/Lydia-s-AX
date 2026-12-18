@@ -47,7 +47,7 @@ const buildJsonLdBase = ({
     name: title,
     url: fullUrl,
     description,
-    keywords: uniqueArray([...keywords, config.author.name, 'blog', 'personal', 'SuzuBlog']),
+    keywords: uniqueArray([...keywords, config.author.name, 'blog', 'personal']),
     editor: config.author.name,
     publisher: config.author.name,
     image: generateImageUrl(config.siteUrl, image),
@@ -60,8 +60,6 @@ export const buildWebsiteJsonLd = (baseData: JsonLdBase): WithContext<WebSite> =
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     ...buildJsonLdBase(baseData),
-    'isBasedOn': 'https://github.com/ZL-Asica/SuzuBlog',
-    'license': 'https://github.com/ZL-Asica/SuzuBlog/blob/main/LICENSE',
   }
 }
 
@@ -70,8 +68,6 @@ export const buildCollectionPageJsonLd = (baseData: JsonLdBase): WithContext<Col
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     ...buildJsonLdBase(baseData),
-    'isBasedOn': 'https://github.com/ZL-Asica/SuzuBlog',
-    'license': 'https://github.com/ZL-Asica/SuzuBlog/blob/main/LICENSE',
     'hasPart': (baseData.friendLinks || []).map(friend => ({
       '@type': 'WebSite',
       'name': friend.title,
