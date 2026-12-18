@@ -28,29 +28,16 @@ const Footer = ({ config }: FooterProps) => {
         <p>
           {`© ${getYearDisplay(config.startYear, currentYear)}${currentYear} ${config.title}`}
         </p>
+        {/* AGPL-3.0 §13: offer the source to visitors of the hosted site. */}
         <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
-          Theme
-          {' '}
           <Link
-            href="https://suzu.zla.app"
+            href="https://github.com/eunk0121/Lydia-s-AX"
             target="_blank"
-            aria-label="Suzu's Documentation (new tab)"
+            aria-label="소스 코드 (새 탭)"
             rel="noopener noreferrer"
             className="text-hover-primary underline-interactive"
           >
-            Suzu
-          </Link>
-          {' '}
-          by
-          {' '}
-          <Link
-            href="https://zla.pub"
-            target="_blank"
-            aria-label="ZL Asica's blog (new tab)"
-            rel="noopener noreferrer"
-            className="text-hover-primary underline-interactive"
-          >
-            ZL Asica
+            소스 코드
           </Link>
         </p>
         {config.slotFooter !== null && config.slotFooter.length > 0 && (

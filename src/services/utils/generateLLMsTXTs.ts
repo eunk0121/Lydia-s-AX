@@ -103,9 +103,7 @@ const generateLLMsTXTs = async (
   const headerMd = [
     `# ${title} - ${subTitle}`,
     '',
-    `> ${description ?? 'Another SuzuBlog based personal blog.'} - ${author.name}. Personal slogan: ${slogan}`,
-    '',
-    `This website is using SuzuBlog, which is developed by [ZL Asica](https://zla.pub/) (she/her) based on Next.js.`,
+    `> ${description ?? 'Personal blog.'} - ${author.name}. Personal slogan: ${slogan}`,
     '',
   ].join('\n')
 
