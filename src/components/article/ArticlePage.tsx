@@ -21,16 +21,20 @@ const MetaInfo = ({
   author,
   date,
 }: MetaInfoProps) => {
+  const hasOverlayTitle = title !== undefined && title.trim() !== ''
+
   return (
     <div
-      className={`absolute
-        ${title !== undefined && title.trim() !== ''
-      ? 'bottom-0 left-1/2 w-full max-w-3xl -translate-x-1/2 transform p-4 text-white'
-      : 'mt-2 flex items-center'}
-        `}
+      className={
+        hasOverlayTitle
+          ? 'absolute inset-x-0 bottom-0 p-4 text-white sm:p-6'
+          : 'mt-2 flex items-center'
+      }
     >
-      <h1 className="text-3xl font-bold">{title}</h1>
-      <p className="left-1 ml-2 flex items-center">
+      {hasOverlayTitle && (
+        <h1 className="text-xl font-bold leading-snug sm:text-2xl md:text-3xl">{title}</h1>
+      )}
+      <p className={`flex items-center ${hasOverlayTitle ? 'mt-1.5 text-sm sm:text-base' : 'left-1 ml-2'}`}>
         {author}
         <span className="mx-3 text-2xl">•</span>
         {date.split(' ')[0]}
@@ -51,16 +55,16 @@ const ArticlePage = ({ config, post }: ArticlePageProps) => {
     <article className="container mx-auto p-6 pb-2 mt-5 motion-safe:animate-mask-reveal">
       {post.frontmatter.showThumbnail
         ? (
-            <div className="relative h-96 w-full">
+            <div className="relative mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-lg border border-zinc-200/80 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
               <CustomImage
                 src={post.frontmatter.thumbnail}
                 alt={`${translation.post.thumbnail} ${post.frontmatter.title}`}
                 width={1200}
-                height={500}
-                className="h-full w-full rounded-lg object-cover"
+                height={675}
+                className="h-full w-full object-cover"
                 blurDataURL={config.background}
               />
-              <div className="absolute inset-0 rounded-lg bg-black/40"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/35 to-black/10"></div>
               <MetaInfo
                 title={post.frontmatter.title}
                 author={post.frontmatter.author}

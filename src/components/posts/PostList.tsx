@@ -30,13 +30,13 @@ const PostList = ({ posts, translation }: PostListProps) => {
               target={postRedirect ? '_blank' : '_self'}
               aria-label={`${translation.post.readMore} ${postTitle}`}
               prefetch
-              className="block aspect-[4/3] w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
+              className="block aspect-video w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
             >
               <Image
                 src={post.frontmatter.thumbnail}
                 alt={`${translation.post.thumbnail} ${postTitle}`}
                 width={640}
-                height={480}
+                height={360}
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 priority={index < 3}
               />
