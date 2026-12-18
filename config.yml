@@ -26,7 +26,7 @@ background: /images/background.jpg
 # Slogan displayed on your homepage, under your avatar.
 slogan: AI를 일에 들이는 실무자의 매일 기록
 # Google Analytics tracking ID (e.g., 'G-XXXXXXXXXX'). Leave empty if you do not want to use Google Analytics.
-googleAnalytics:
+googleAnalytics: G-5QT3YBWEZP
 
 # ######################
 # HTML HEAD SETTINGS
