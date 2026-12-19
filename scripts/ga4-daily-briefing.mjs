@@ -162,15 +162,16 @@ const getGoogleAccessToken = async (serviceAccount) => {
   return data.access_token
 }
 
-const runGa4Report = async (propertyId, accessToken, body) => {
+const runGa4Report = async (propertyId, accessToken, body, dimensionFilter) => {
   const url = `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`
+  const payload = dimensionFilter ? { ...body, dimensionFilter } : body
   const res = await fetch(url, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${accessToken}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   })
 
   if (!res.ok) {
@@ -181,14 +182,42 @@ const runGa4Report = async (propertyId, accessToken, body) => {
   return res.json()
 }
 
+const buildDimensionFilter = ({ streamId, hostName }) => {
+  const filters = []
+  if (streamId) {
+    filters.push({
+      filter: {
+        fieldName: 'streamId',
+        stringFilter: { matchType: 'EXACT', value: streamId },
+      },
+    })
+  }
+  if (hostName) {
+    filters.push({
+      filter: {
+        fieldName: 'hostName',
+        stringFilter: { matchType: 'EXACT', value: hostName },
+      },
+    })
+  }
+  if (filters.length === 0) {
+    return null
+  }
+  if (filters.length === 1) {
+    return filters[0]
+  }
+  return { andGroup: { expressions: filters } }
+}
+
 const numMetric = (row, idx) => Number(row?.metricValues?.[idx]?.value ?? 0)
 const strDim = (row, idx) => row?.dimensionValues?.[idx]?.value ?? ''
 
-const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate) => {
+const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate, filterOptions = {}) => {
   const prevDate = shiftDateStr(targetDate, -1)
   const weekStartDate = shiftDateStr(targetDate, -6)
   const serviceAccount = JSON.parse(readFileSync(serviceAccountPath, 'utf8'))
   const accessToken = await getGoogleAccessToken(serviceAccount)
+  const dimensionFilter = buildDimensionFilter(filterOptions)
 
   const [overviewCurrent, overviewPrev, trafficRes, pagesRes, flowRes, trendRes] = await Promise.all([
     runGa4Report(propertyId, accessToken, {
@@ -201,7 +230,7 @@ const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate) => {
         { name: 'averageSessionDuration' },
         { name: 'engagementRate' },
       ],
-    }),
+    }, dimensionFilter),
     runGa4Report(propertyId, accessToken, {
       dateRanges: [{ startDate: prevDate, endDate: prevDate }],
       metrics: [
@@ -209,7 +238,7 @@ const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate) => {
         { name: 'sessions' },
         { name: 'screenPageViews' },
       ],
-    }),
+    }, dimensionFilter),
     runGa4Report(propertyId, accessToken, {
       dateRanges: [{ startDate: targetDate, endDate: targetDate }],
       dimensions: [
@@ -223,7 +252,7 @@ const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate) => {
       ],
       orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
       limit: 10,
-    }),
+    }, dimensionFilter),
     runGa4Report(propertyId, accessToken, {
       dateRanges: [{ startDate: targetDate, endDate: targetDate }],
       dimensions: [
@@ -238,7 +267,7 @@ const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate) => {
       ],
       orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
       limit: 15,
-    }),
+    }, dimensionFilter),
     runGa4Report(propertyId, accessToken, {
       dateRanges: [{ startDate: targetDate, endDate: targetDate }],
       dimensions: [
@@ -253,7 +282,7 @@ const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate) => {
       ],
       orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
       limit: 20,
-    }),
+    }, dimensionFilter),
     runGa4Report(propertyId, accessToken, {
       dateRanges: [{ startDate: weekStartDate, endDate: targetDate }],
       dimensions: [{ name: 'date' }],
@@ -262,7 +291,7 @@ const fetchGa4Snapshot = async (propertyId, serviceAccountPath, targetDate) => {
         { name: 'screenPageViews' },
       ],
       orderBys: [{ dimension: { dimensionName: 'date' }, desc: false }],
-    }),
+    }, dimensionFilter),
   ])
 
   const currRow = overviewCurrent.rows?.[0]
@@ -364,23 +393,24 @@ const extractJsonObject = (rawText) => {
   return JSON.parse(candidate.slice(start, end + 1))
 }
 
-const buildSummaryPrompt = (snapshot) => {
+const buildSummaryPrompt = (snapshot, site) => {
   return [
-    '너는 개인 블로그 "Lydia\'s AX"(https://lydia-s-ax.vercel.app — PM Lydia가 쓰는 AX/AI 실무 칼럼·가이드·포트폴리오)의 전담 애널리스트야.',
-    '아래 GA4 어제 데이터를 보고, 친근하면서도 통찰력 있는 한국어 해요체로 데일리 브리핑 JSON을 작성해 줘.',
+    `너는 "${site.name}"(${site.url} — ${site.desc})의 전담 애널리스트야.`,
+    '아래 GA4 어제 데이터를 보고, Slack에서 5초 만에 훑어볼 수 있게 아주 간결한 한국어 해요체로 데일리 브리핑 JSON을 작성해 줘.',
     '',
-    '규칙:',
+    '핵심 규칙:',
     '- 절대로 데이터에 없는 숫자나 페이지 제목을 지어내지 마.',
-    '- 페이지 제목에서 " - Lydia\'s AX" 같은 사이트 접미사는 자연스럽게 줄여 쓰고, 글 제목은 「...」로 감싸줘.',
-    '- 방문자가 0명이라면 0명임을 솔직하게 말하고, 초기 블로그 유입을 늘릴 구체적인 배포/콘텐츠 액션을 제안해.',
-    '- 반드시 아래 키만 가진 순수 JSON 객체 하나만 출력해 (추가 설명이나 마크다운 금지):',
+    '- 모든 항목은 군더더기·부연 설명을 빼고 **짧은 1문장**으로 끝내. 길게 늘여 쓰지 마.',
+    `- 페이지 제목에서 " - ${site.name}" 같은 사이트 접미사는 빼고, 핵심 제목만 「...」로 짧게 적어.`,
+    '- 방문자가 0명이라면 0명임을 짧게 말하고, 오늘 바로 해볼 액션 1가지만 제안해.',
+    '- 반드시 아래 키만 가진 순수 JSON 객체 하나만 출력해 (추가 설명·마크다운 금지):',
     '  {',
-    '    "headline": "어제 전체 흐름을 압축한 핵심 한 줄 요약 (1문장, 해요체)",',
-    '    "traffic": "유입 채널/소스 특징 해석 (1~2문장, 해요체)",',
-    '    "pages": "가장 많이 본 페이지와 랜딩→이동 흐름 해석 (1~2문장, 구체적인 글 제목과 수치를 자연스럽게 인용)",',
-    '    "signal": "오늘 눈여겨볼 독자 관심사·시그널 (1~2문장, 해요체)",',
-    '    "action": "다음 글 주제, 내부 링크, CTA 등 바로 실행할 추천 액션 (1~2문장, 해요체)",',
-    '    "deepDive": "두 문단으로 된 상세 해설 코멘트(\\n\\n으로 문단 구분). 1문단은 어제 독자들의 탐색 패턴과 의도 해석, 2문단은 다음 발행 글이나 페이지 개선으로 연결할 구체적인 실무 제안."',
+    '    "headline": "어제 흐름 핵심 요약 (짧은 1문장, 공백 포함 45자 이내, 해요체)",',
+    '    "traffic": "유입 채널 핵심만 (짧은 1문장, 55자 이내, 해요체)",',
+    '    "pages": "가장 많이 본 페이지와 흐름 핵심만 (짧은 1문장, 70자 이내, 해요체)",',
+    '    "signal": "눈여겨볼 방문자 시그널 1가지 (짧은 1문장, 60자 이내, 해요체)",',
+    '    "action": "오늘 바로 할 구체적 액션 1가지 (짧은 1문장, 65자 이내, 해요체)",',
+    '    "deepDive": "2문단 상세 코멘트(\\n\\n 구분, 각 문단 2문장·전체 220자 이내). 1문단은 방문자 의도 핵심, 2문단은 개선 제안 1~2가지."',
     '  }',
     '',
     'GA4 데이터(JSON):',
@@ -388,8 +418,8 @@ const buildSummaryPrompt = (snapshot) => {
   ].join('\n')
 }
 
-const generateBriefingWithCli = (snapshot) => {
-  const prompt = buildSummaryPrompt(snapshot)
+const generateBriefingWithCli = (snapshot, site) => {
+  const prompt = buildSummaryPrompt(snapshot, site)
   const agyBin = process.env.AGY_BIN || '/opt/homebrew/bin/agy'
   const claudeBin = process.env.CLAUDE_BIN || join(homedir(), '.local', 'bin', 'claude')
 
@@ -412,7 +442,7 @@ const generateBriefingWithCli = (snapshot) => {
   }
 }
 
-const formatSlackMessages = (snapshot, summary, propertyId) => {
+const formatSlackMessages = (snapshot, summary, propertyId, site) => {
   const dateLabel = formatKoreanMonthDay(snapshot.targetDate)
   const { activeUsers, prevActiveUsers, pageViews, averageSessionDurationSec } = snapshot.overview
   const deltaText = formatDeltaText(activeUsers, prevActiveUsers)
@@ -422,13 +452,15 @@ const formatSlackMessages = (snapshot, summary, propertyId) => {
     ? `https://analytics.google.com/analytics/web/#/p${propertyId}/reports/reportinghub`
     : 'https://analytics.google.com/'
 
-  const topPagesLines = snapshot.pages.slice(0, 5).map((page, index) => {
-    const cleanTitle = page.title.replace(/\s*-\s*Lydia's AX.*$/i, '').trim() || page.path
-    return `  ${index + 1}. \`${page.path}\` · ${cleanTitle} (${page.pageViews}뷰 / ${page.activeUsers}명 / 평균 ${formatDuration(page.avgDurationSec)})`
+  const escapedSiteName = site.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const suffixRe = new RegExp(`\\s*-\\s*${escapedSiteName}.*$`, 'i')
+  const topPagesLines = snapshot.pages.slice(0, 3).map((page, index) => {
+    const cleanTitle = page.title.replace(suffixRe, '').trim() || page.path
+    return `  ${index + 1}. \`${page.path}\` · ${cleanTitle} (${page.pageViews}뷰 / ${page.activeUsers}명)`
   })
 
   const mainLines = [
-    `📊 *${dateLabel} Lydia's AX 데일리 브리핑*`,
+    `📊 *${dateLabel} ${site.name} 데일리 브리핑*`,
     summary.headline,
     '',
     `· 웹페이지 접속자 *${activeUsers}명* (${deltaText}) · 페이지뷰 *${pageViews}회* · 평균 체류 *${durationText}*`,
@@ -443,7 +475,7 @@ const formatSlackMessages = (snapshot, summary, propertyId) => {
     mainLines.push('', '*페이지별 상위 조회*', ...topPagesLines)
   }
 
-  mainLines.push('', `<${gaUrl}|GA4 대시보드 보기> · <${SITE_URL}|Lydia's AX 바로가기>`)
+  mainLines.push('', `<${gaUrl}|GA4 대시보드 보기> · <${site.url}|${site.name} 바로가기>`)
 
   return {
     mainText: mainLines.join('\n'),
@@ -508,6 +540,8 @@ const main = async () => {
   const todayKst = formatDateKst(new Date())
   const targetDate = args.date ?? shiftDateStr(todayKst, -1)
   const propertyId = (process.env.GA4_PROPERTY_ID ?? '').trim()
+  const streamId = (process.env.GA4_STREAM_ID ?? '').trim()
+  const hostName = (process.env.GA4_HOSTNAME ?? '').trim()
   const saPath = (process.env.GA4_SERVICE_ACCOUNT_JSON_PATH || DEFAULT_SA_JSON_PATH).trim()
   const slackChannelId = (process.env.SLACK_DM_CHANNEL_ID ?? '').trim()
 
@@ -523,13 +557,19 @@ const main = async () => {
       )
       return
     }
-    snapshot = await fetchGa4Snapshot(propertyId, saPath, targetDate)
+    snapshot = await fetchGa4Snapshot(propertyId, saPath, targetDate, { streamId, hostName })
   }
 
-  const { provider, result: summary } = generateBriefingWithCli(snapshot)
-  console.log(`[ga4-briefing] Summary generated via ${provider} CLI for ${targetDate}`)
+  const site = {
+    name: (process.env.SITE_NAME || 'Lydia\'s AX').trim(),
+    url: (process.env.SITE_URL || SITE_URL).trim(),
+    desc: (process.env.SITE_DESC || 'PM Lydia가 쓰는 AX/AI 실무 칼럼·가이드·포트폴리오 개인 블로그').trim(),
+  }
 
-  const { mainText, deepDiveText } = formatSlackMessages(snapshot, summary, propertyId)
+  const { provider, result: summary } = generateBriefingWithCli(snapshot, site)
+  console.log(`[ga4-briefing] Summary generated via ${provider} CLI for ${site.name} (${targetDate})`)
+
+  const { mainText, deepDiveText } = formatSlackMessages(snapshot, summary, propertyId, site)
 
   if (args.dryRun) {
     console.log('\n========== SLACK MAIN DM ==========')
