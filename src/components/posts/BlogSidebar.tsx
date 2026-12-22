@@ -39,11 +39,11 @@ const BlogSidebar = ({
         {/* Featured Editorial Profile Card (no character illustration) */}
         <section
           aria-label={config.title}
-          className="rounded-2xl bg-zinc-900 p-5 text-zinc-50 dark:border dark:border-zinc-800 dark:bg-zinc-900/90"
+          className="rounded-2xl bg-primary-300 p-5 text-primary-50 dark:border dark:border-primary-800 dark:bg-primary-900/95"
         >
           <div className="flex items-center gap-3">
             <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-50 text-sm font-bold tracking-tight text-zinc-900"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-sm font-bold tracking-tight text-primary-300"
               aria-hidden
             >
               AX
@@ -52,32 +52,32 @@ const BlogSidebar = ({
               <p className="truncate text-base font-bold tracking-tight text-white">
                 {config.title}
               </p>
-              <p className="truncate text-xs text-zinc-400">
+              <p className="truncate text-xs text-primary-200">
                 {config.author.name}
               </p>
             </div>
           </div>
 
-          <p className="mt-4 text-sm leading-relaxed text-zinc-300">
+          <p className="mt-4 text-sm leading-relaxed text-primary-100">
             {config.slogan}
           </p>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-zinc-800 pt-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-primary-500/40 pt-4">
             <div>
               <p className="text-lg font-bold text-white">{posts.length}</p>
-              <p className="text-xs text-zinc-400">작성한 글</p>
+              <p className="text-xs text-primary-200">작성한 글</p>
             </div>
             <div>
               <p className="text-lg font-bold text-white">{categories.length}</p>
-              <p className="text-xs text-zinc-400">카테고리</p>
+              <p className="text-xs text-primary-200">카테고리</p>
             </div>
           </div>
 
-          <div className="mt-4 border-t border-zinc-800 pt-3">
+          <div className="mt-4 border-t border-primary-500/40 pt-3">
             <SocialMediaLinks
               socialMedia={config.socialMedia}
               iconSize={18}
-              className="mx-0 mb-0 justify-start gap-3 space-x-0 text-zinc-300 [&_a:hover]:text-white"
+              className="mx-0 mb-0 justify-start gap-3 space-x-0 text-primary-100 [&_a:hover]:text-white"
             />
           </div>
         </section>
@@ -139,8 +139,8 @@ const BlogSidebar = ({
                     href={`/posts?tag=${encodeURIComponent(tag)}`}
                     className={`rounded-md border px-2.5 py-1 text-xs whitespace-nowrap transition-colors ${
                       isSelected
-                        ? 'border-zinc-900 bg-zinc-900 font-medium text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                        : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-400 hover:text-foreground dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100'
+                        ? 'border-primary-300 bg-primary-300 font-medium text-white dark:border-primary-200 dark:bg-primary-200 dark:text-primary-950'
+                        : 'border-primary-100 bg-primary-50 text-secondary-500 hover:border-primary-300 hover:text-primary-300 dark:border-primary-800 dark:bg-primary-900 dark:text-primary-200 dark:hover:border-primary-500 dark:hover:text-white'
                     }`}
                   >
                     #

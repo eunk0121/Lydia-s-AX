@@ -3,44 +3,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme static {
-  /* Primary Colors - Monochrome Slate / Ink */
-  --color-primary-50: #fafafa;
-  --color-primary-100: #f4f4f5;
-  --color-primary-200: #e4e4e7; /* Dark mode primary accent */
-  --color-primary-300: #18181b; /* Light mode primary ink */
-  --color-primary-400: #27272a;
-  --color-primary-500: #3f3f46;
-  --color-primary-600: #52525b;
-  --color-primary-700: #71717a;
-  --color-primary-800: #27272a;
-  --color-primary-900: #18181b;
-  --color-primary-950: #09090b;
+  /* Primary Colors - Editorial Navy */
+  --color-primary-50: #f4f7fb;
+  --color-primary-100: #e6eef8;
+  --color-primary-200: #93b4e2; /* Dark mode primary accent */
+  --color-primary-300: #1b365d; /* Light mode primary navy */
+  --color-primary-400: #234575;
+  --color-primary-500: #2e568f;
+  --color-primary-600: #3e6ba8;
+  --color-primary-700: #5b82b8;
+  --color-primary-800: #152b4a;
+  --color-primary-900: #0f2038;
+  --color-primary-950: #0a1526;
 
-  /* Secondary Colors - Cool Neutral Zinc */
-  --color-secondary-50: #fafafa;
-  --color-secondary-100: #f4f4f5;
-  --color-secondary-200: #e4e4e7;
-  --color-secondary-300: #e4e4e7; /* Pill buttons & dark mode secondary text */
-  --color-secondary-400: #3f3f46; /* Light mode secondary links */
-  --color-secondary-500: #52525b;
-  --color-secondary-600: #3f3f46;
-  --color-secondary-700: #27272a;
-  --color-secondary-800: #18181b;
-  --color-secondary-900: #18181b;
-  --color-secondary-950: #09090b;
+  /* Secondary Colors - Slate Navy */
+  --color-secondary-50: #f4f7fb;
+  --color-secondary-100: #e8eef6;
+  --color-secondary-200: #d5e0ef;
+  --color-secondary-300: #dce5f2; /* Pill buttons & dark mode secondary text */
+  --color-secondary-400: #2e4a73; /* Light mode secondary links */
+  --color-secondary-500: #466087;
+  --color-secondary-600: #364e73;
+  --color-secondary-700: #243857;
+  --color-secondary-800: #162640;
+  --color-secondary-900: #0f1d33;
+  --color-secondary-950: #091221;
 
-  /* Accent Colors - Muted Slate */
-  --color-accent-50: #f8fafc;
-  --color-accent-100: #f1f5f9;
-  --color-accent-200: #cbd5e1;
-  --color-accent-300: #64748b;
-  --color-accent-400: #475569;
-  --color-accent-500: #334155;
-  --color-accent-600: #334155;
-  --color-accent-700: #1e293b;
-  --color-accent-800: #1e293b;
-  --color-accent-900: #0f172a;
-  --color-accent-950: #020617;
+  /* Accent Colors - Steel Navy */
+  --color-accent-50: #f2f6fc;
+  --color-accent-100: #e2ecf8;
+  --color-accent-200: #b6cbe8;
+  --color-accent-300: #3b669e;
+  --color-accent-400: #2e568f;
+  --color-accent-500: #234575;
+  --color-accent-600: #1b365d;
+  --color-accent-700: #152b4a;
+  --color-accent-800: #10223b;
+  --color-accent-900: #0c1a2e;
+  --color-accent-950: #07101e;
 
   /* Fade in down animation */
   --animate-fade-in-down: fade-in-down 0.6s ease-out;
@@ -113,16 +113,16 @@
 @layer utilities {
   :root {
     --background: #ffffff;
-    --foreground: #18181b;
-    --gray-light: #f4f4f5;
-    --gray-dark: #52525b;
+    --foreground: #142238;
+    --gray-light: #f3f6fa;
+    --gray-dark: #4b5b73;
   }
 
   .dark:root {
-    --background: #111113;
-    --foreground: #f4f4f5;
-    --gray-light: #1e1e22;
-    --gray-dark: #a1a1aa;
+    --background: #0c1524;
+    --foreground: #edf2f9;
+    --gray-light: #162338;
+    --gray-dark: #94a6c2;
   }
 }
 

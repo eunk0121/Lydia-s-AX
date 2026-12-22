@@ -88,7 +88,7 @@ const SearchInput = ({
           />
           <button
             type="submit"
-            className="absolute right-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-white transition-opacity hover:opacity-85 dark:bg-zinc-100 dark:text-zinc-900"
+            className="absolute right-1.5 rounded-md bg-primary-300 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-white transition-opacity hover:opacity-85 dark:bg-primary-200 dark:text-primary-950"
           >
             {translation.search.submit}
           </button>
