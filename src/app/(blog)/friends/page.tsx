@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ArticlePage } from '@/components/article'
+import RecommendedColumns from '@/components/article/RecommendedColumns'
 import { buildCollectionPageJsonLd } from '@/lib/buildJsonLd'
 import { buildMetadata } from '@/lib/buildMetadata'
 import { getConfig } from '@/services/config'
-import { getPostData } from '@/services/content'
+import { getAllPosts, getPostData } from '@/services/content'
+import { selectFeaturedColumns } from '@/services/content/recommendations'
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = getConfig()
@@ -27,6 +29,8 @@ export default async function FriendsPage() {
   }
   const config = getConfig()
   const friendTranslation = config.translation.friends
+  const allPosts = await getAllPosts('list')
+  const featuredColumns = selectFeaturedColumns(allPosts, 3)
 
   const jsonLd = buildCollectionPageJsonLd({
     title: `${post?.frontmatter.title || friendTranslation.title} - ${config.title}`,
@@ -42,7 +46,11 @@ export default async function FriendsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ArticlePage config={config} post={post} />
+      <ArticlePage
+        config={config}
+        post={post}
+        topSlot={<RecommendedColumns posts={featuredColumns} variant="featured" />}
+      />
     </>
   )
 }

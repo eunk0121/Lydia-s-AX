@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react'
 import type { Config } from '@/schemas'
 import dynamic from 'next/dynamic'
 import { CustomImage } from '@/components/ui'
 import CategoriesTagsList from './CategoriesTagsList'
 import MarkdownContent from './parser'
 import { MarkdownArticleInteractions } from './parser/MarkdownArticleInteractions'
+import RecommendedColumns from './RecommendedColumns'
 import TOC from './TOC'
 
 const CopyrightInfo = dynamic(async () => import('./CopyrightInfo'))
@@ -46,9 +48,16 @@ const MetaInfo = ({
 interface ArticlePageProps {
   config: Config
   post: FullPostData
+  topSlot?: ReactNode
+  recommendedPosts?: PostListData[]
 }
 
-const ArticlePage = ({ config, post }: ArticlePageProps) => {
+const ArticlePage = ({
+  config,
+  post,
+  topSlot,
+  recommendedPosts = [],
+}: ArticlePageProps) => {
   const translation = config.translation
 
   return (
@@ -109,6 +118,8 @@ const ArticlePage = ({ config, post }: ArticlePageProps) => {
           />
         )}
 
+        {topSlot}
+
         {/* Main Content */}
         <MarkdownContent post={post} translation={translation} />
         <MarkdownArticleInteractions />
@@ -121,6 +132,9 @@ const ArticlePage = ({ config, post }: ArticlePageProps) => {
             creativeCommons={config.creativeCommons}
             translation={translation}
           />
+        )}
+        {recommendedPosts.length > 0 && (
+          <RecommendedColumns posts={recommendedPosts} variant="next" />
         )}
         <div className="mt-10" />
         {post.frontmatter.showComments && (

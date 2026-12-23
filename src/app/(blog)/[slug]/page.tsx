@@ -8,6 +8,7 @@ import { buildMetadata } from '@/lib/buildMetadata'
 import { getConfig } from '@/services/config'
 import { getAllPosts, getPostData } from '@/services/content'
 import { canUsePost, isFollowable, isIndexable, resolveStatus } from '@/services/content/postVisibility'
+import { selectNextColumns } from '@/services/content/recommendations'
 import { generateLLMsTXTs, generateRssFeed } from '@/services/utils'
 
 // build static params for all posts
@@ -85,6 +86,8 @@ export default async function PostPage(props: ParamProps) {
   }
 
   const config = getConfig()
+  const allPosts = await getAllPosts('list')
+  const recommendedPosts = selectNextColumns(allPosts, post, 3)
 
   const metaKeywords = uniqueArray([
     ...(post?.frontmatter.tags || []),
@@ -108,7 +111,11 @@ export default async function PostPage(props: ParamProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ArticlePage config={config} post={post} />
+      <ArticlePage
+        config={config}
+        post={post}
+        recommendedPosts={recommendedPosts}
+      />
     </>
   )
 }
