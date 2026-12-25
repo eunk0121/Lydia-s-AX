@@ -97,7 +97,7 @@ const Header = ({ config }: HeaderProps) => {
           className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-xl font-bold tracking-tight text-foreground no-underline transition-opacity hover:opacity-80"
         >
           <span
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary-300 text-[11px] font-bold tracking-tight text-white dark:bg-primary-200 dark:text-primary-950"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-[11px] font-bold tracking-tight text-white dark:bg-zinc-100 dark:text-zinc-900"
             aria-hidden
           >
             AX

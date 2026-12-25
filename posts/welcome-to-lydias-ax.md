@@ -6,10 +6,9 @@ categories:
   - AX
   - 에세이
 tags:
-  - AX
-  - AI Experience
-  - PM
-  - AI 워크플로우
+  - "AX"
+  - "PM실무"
+  - "업무자동화"
 showComments: false
 showLicense: true
 showThumbnail: true
