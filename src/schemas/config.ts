@@ -35,6 +35,15 @@ const StrOrNum = z
   .union([z.string(), z.number()])
   .transform(val => String(val).trim())
 const optionalStrOrNum = StrOrNum.nullable().optional().default(null)
+const optionalVerificationCode = z
+  .union([z.string(), z.number()])
+  .transform((val) => {
+    const trimmed = String(val).trim()
+    return trimmed.length > 0 ? trimmed : null
+  })
+  .nullable()
+  .optional()
+  .default(null)
 
 const anilistAnimeNameStyleSchema = z.enum(['romaji', 'english', 'native']).nullable().optional().default(null)
 
@@ -88,6 +97,8 @@ export const userConfigSchema = z.object({
     .nullable()
     .optional()
     .default(null),
+  googleSiteVerification: optionalVerificationCode.describe('Google Search Console verification code'),
+  naverSiteVerification: optionalVerificationCode.describe('Naver Search Advisor verification code'),
   // Icons settings
   links: z.array(headLinkSchema).optional().default([]),
   // Posts settings

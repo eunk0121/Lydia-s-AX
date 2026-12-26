@@ -73,5 +73,21 @@ export const buildMetadata = ({
     basicMetadata.twitter!.images = [imageUrl]
   }
 
+  const googleVerification = config.googleSiteVerification?.trim() ?? ''
+  const naverVerification = config.naverSiteVerification?.trim() ?? ''
+
+  if (googleVerification.length > 0 || naverVerification.length > 0) {
+    const verification: NonNullable<Metadata['verification']> = {}
+    if (googleVerification.length > 0) {
+      verification.google = googleVerification
+    }
+    if (naverVerification.length > 0) {
+      verification.other = {
+        'naver-site-verification': naverVerification,
+      }
+    }
+    basicMetadata.verification = verification
+  }
+
   return basicMetadata
 }

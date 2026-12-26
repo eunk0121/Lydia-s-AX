@@ -6,6 +6,7 @@ import { generateImageUrl } from '@/services/utils'
 import { generateSocialMediaLink } from './socialDataTemplate'
 
 const config = getConfig()
+const SITE_ALTERNATE_NAMES = ['Lydia AX', '리디아 AX', 'Lydias AX']
 
 interface JsonLdBase {
   title: string
@@ -20,6 +21,7 @@ export const personJsonLd: WithContext<Person> = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   'name': config.author.name,
+  'alternateName': SITE_ALTERNATE_NAMES,
   'description': config.description,
   'image': generateImageUrl(config.siteUrl, config.avatar),
   'sameAs': Object.entries(config.socialMedia)
@@ -60,6 +62,7 @@ export const buildWebsiteJsonLd = (baseData: JsonLdBase): WithContext<WebSite> =
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     ...buildJsonLdBase(baseData),
+    'alternateName': SITE_ALTERNATE_NAMES,
   }
 }
 

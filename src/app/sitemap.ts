@@ -36,7 +36,7 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     )
   const homepage = makeSitemapItem(siteUrl, {
-    changeFrequency: 'yearly',
+    changeFrequency: 'daily',
     priority: 1,
   })
 
@@ -46,14 +46,21 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
   })
 
   const showAnime = Boolean(config.anilist_username?.trim())
-  const staticPages = [
-    { path: '/posts', priority: 0.6 },
+  const staticPages: Array<{
+    path: string
+    priority: number
+    changeFrequency?: MetadataRoute.Sitemap[number]['changeFrequency']
+  }> = [
+    { path: '/posts', priority: 0.8, changeFrequency: 'daily' },
     { path: '/friends', priority: 0.4 },
     ...(showAnime ? [{ path: '/about/anime', priority: 0.5 }] : []),
   ]
 
-  const staticSitemap = staticPages.map(({ path, priority }) =>
-    makeSitemapItem(`${siteUrl}${path}`, { priority }),
+  const staticSitemap = staticPages.map(({ path, priority, changeFrequency }) =>
+    makeSitemapItem(`${siteUrl}${path}`, {
+      priority,
+      ...(changeFrequency ? { changeFrequency } : {}),
+    }),
   )
 
   return [homepage, aboutPage, ...staticSitemap, ...postUrls]
