@@ -8,7 +8,7 @@ subTitle: AI를 도입하는 실무자를 위한 AX 칼럼 · 가이드 · 일�
 # A longer description for SEO and meta tags.
 description: 'AI를 업무에 도입하려는 실무자를 위해 PM Lydia가 매일 쓰는 AX(AI Experience) 칼럼, 따라 하는 가이드, 그리고 일상 기록입니다.'
 # Comma-separated keywords for SEO purposes.
-keywords: 'Lydia, AX, AI Experience, AI 도입, AI 실무, AI 가이드, AI 워크플로우, PM, 블로그'
+keywords: 'Lydia AX, 리디아 AX, Lydia, AX, AI Experience, AI 도입, AI 실무, AI 가이드, AI 워크플로우, PM, 블로그'
 author:
   name: Lydia # Your name, displayed as the author of the blog.
   link: 'https://lydia-s-ax.vercel.app' # Link to your personal website or blog.
@@ -27,6 +27,10 @@ background: /images/background.jpg
 slogan: AI를 일에 들이는 실무자의 매일 기록
 # Google Analytics tracking ID (e.g., 'G-XXXXXXXXXX'). Leave empty if you do not want to use Google Analytics.
 googleAnalytics: G-5QT3YBWEZP
+# Google Search Console site verification code (meta name="google-site-verification"). Leave empty if not used.
+googleSiteVerification: C2J2V3bmecjm1swqYj9cO7nj1DFxqBEqb8q73fzD4iM
+# Naver Search Advisor site verification code (meta name="naver-site-verification"). Leave empty if not used.
+naverSiteVerification:
 
 # ######################
 # HTML HEAD SETTINGS
